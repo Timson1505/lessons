@@ -86,7 +86,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_squK4xnTjeRDy-I88MuWeQ_V3YUd3cf
     setMessage(dashboardMessage, 'Signed in as ' + (profile.name || session.user.email) + '.');
     if (requiredRole === 'admin') { setupAdminProfile(profile, session.user); renderAdminCalendar(); await loadAdminSchedule(); await loadAdminStudentOverview(); }
 
-    if (requiredRole === 'admin') { await loadAdminProfiles(); await loadAdminAccess(); await loadAdminAccounts(); await loadAdminRatings(); }
+    if (requiredRole === 'admin') { await loadAdminProfiles(); await loadAdminAccess(); await loadAdminAccounts(); await loadAdminRatings(); await loadAdminMessages(); }
     if (requiredRole === 'teacher') { setupTeacherProfile(profile, session.user); await loadTeacherStudents(); await loadTeacherSchedule(); }
     window.dispatchEvent(new CustomEvent('timsons:role-ready', { detail: { role: requiredRole, userId: session.user.id } }));
   }
@@ -562,6 +562,49 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_squK4xnTjeRDy-I88MuWeQ_V3YUd3cf
     });
   }
 
+  async function loadAdminMessages() {
+    const body = document.getElementById('contact-messages-body');
+    const status = document.getElementById('contact-messages-status');
+    if (!body) return;
+    body.innerHTML = '<tr><td colspan="4">Loading messages…</td></tr>';
+    setMessage(status, '');
+    const { data, error } = await client
+      .from('contact_messages')
+      .select('id, name, phone, message, created_at')
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (error) {
+      body.innerHTML = '<tr><td colspan="4">Messages could not be loaded. Check the contact_messages admin SELECT policy.</td></tr>';
+      setMessage(status, error.message, true);
+      return;
+    }
+    body.replaceChildren();
+    if (!data?.length) {
+      body.innerHTML = '<tr><td colspan="4">No messages received yet.</td></tr>';
+      setMessage(status, 'Your contact inbox is empty.');
+      return;
+    }
+    data.forEach(item => {
+      const row = document.createElement('tr');
+      const dateCell = document.createElement('td');
+      const nameCell = document.createElement('td');
+      const phoneCell = document.createElement('td');
+      const messageCell = document.createElement('td');
+      const date = item.created_at ? new Date(item.created_at) : null;
+      dateCell.textContent = date && !Number.isNaN(date.getTime()) ? date.toLocaleString() : 'Date unavailable';
+      nameCell.textContent = item.name || '—';
+      phoneCell.textContent = item.phone || '—';
+      messageCell.textContent = item.message || '';
+      messageCell.style.whiteSpace = 'pre-wrap';
+      messageCell.style.minWidth = '260px';
+      messageCell.style.maxWidth = '620px';
+      messageCell.style.overflowWrap = 'anywhere';
+      row.append(dateCell, nameCell, phoneCell, messageCell);
+      body.appendChild(row);
+    });
+    setMessage(status, 'Showing the latest ' + data.length + ' message' + (data.length === 1 ? '' : 's') + '.');
+  }
+
   async function loadAdminRatings() {
     const body = document.getElementById('ratings-body');
     if (!body) return;
@@ -1006,6 +1049,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_squK4xnTjeRDy-I88MuWeQ_V3YUd3cf
   document.getElementById('access-refresh-btn')?.addEventListener('click', loadAdminAccess);
   document.getElementById('accounts-refresh-btn')?.addEventListener('click', loadAdminAccounts);
   document.getElementById('ratings-refresh-btn')?.addEventListener('click', loadAdminRatings);
+  document.getElementById('messages-refresh-btn')?.addEventListener('click', loadAdminMessages);
   document.getElementById('admin-create-invite-btn')?.addEventListener('click', createAdminInvite);
   document.getElementById('admin-invite-role')?.addEventListener('change', event => {
     const isStudent = event.target.value === 'student';
