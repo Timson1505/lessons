@@ -4,9 +4,9 @@
   const SUPABASE_KEY = 'sb_publishable_squK4xnTjeRDy-I88MuWeQ_V3YUd3cf';
   const QR_IMAGE_URL = 'https://raw.githubusercontent.com/Timson1505/elge_marketplace/main/payment-qr.jpeg';
   const plans = {
-    beginner: { title: 'Beginner', price: '$10', levels: 'Beginner 1, 2 & 3' },
-    elementary: { title: 'Elementary', price: '$15', levels: 'Elementary 1, 2 & 3' },
-    all_lessons: { title: 'All lessons', price: '$20', levels: 'All available lesson levels' }
+    beginner: { title: 'Beginner', price: '$8', levels: 'Beginner 1, 2 & 3' },
+    elementary: { title: 'Elementary', price: '$10', levels: 'Elementary 1, 2 & 3' },
+    all_lessons: { title: 'All lessons', price: '$12', levels: 'All available lesson levels' }
   };
 
   function init() {
