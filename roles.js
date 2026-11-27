@@ -743,9 +743,9 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_squK4xnTjeRDy-I88MuWeQ_V3YUd3cf
       const plan = document.createElement('select');
       plan.setAttribute('aria-label', 'Plan for ' + (user.email || user.user_id));
       [
-        ['beginner', 'Beginner — $10/month'],
-        ['elementary', 'Elementary — $15/month'],
-        ['all_lessons', 'All lessons — $20/month']
+        ['beginner', 'Beginner — $8/month'],
+        ['elementary', 'Elementary — $10/month'],
+        ['all_lessons', 'All lessons — $12/month']
       ].forEach(([value, label]) => {
         const option = document.createElement('option');
         option.value = value;
