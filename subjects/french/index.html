@@ -45,6 +45,30 @@
 @media(max-width:480px){.subject-level-grid{grid-template-columns:1fr}.subject-level-card{min-height:150px;padding:20px}.subject-library-empty{padding:18px}.subject-section-title h2{font-size:24px}}
 body.dark .subject-hero{background:linear-gradient(135deg,#222,#292929)}
 body.dark .subject-level-card,body.dark .subject-library-empty{background:#222}
+
+/* Expandable level menus and lesson drop areas */
+.subject-level-list{display:grid;gap:14px;max-width:100%}
+.subject-level-dropdown{overflow:hidden;border:1px solid var(--bg-black-50);border-radius:17px;background:var(--bg-black-100);box-shadow:0 6px 20px rgba(30,30,60,.035);transition:border-color .2s ease,box-shadow .2s ease}
+.subject-level-dropdown[open]{border-color:var(--skin-color);box-shadow:0 9px 25px rgba(30,30,60,.07)}
+.subject-level-summary{display:flex;align-items:center;gap:16px;min-height:88px;padding:17px 22px;cursor:pointer;list-style:none;transition:background .2s ease}
+.subject-level-summary::-webkit-details-marker{display:none}
+.subject-level-summary:hover{background:color-mix(in srgb,var(--skin-color) 5%,transparent)}
+.subject-level-summary .subject-level-icon{flex:0 0 46px;width:46px;height:46px;margin:0;border-radius:14px}
+.subject-level-heading{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.subject-level-heading strong{color:var(--text-black-900);font-size:19px}
+.subject-level-heading small{color:var(--text-black-700);font-size:13px}
+.subject-level-count{padding:6px 10px;border-radius:20px;background:color-mix(in srgb,var(--skin-color) 10%,transparent);color:var(--skin-color);font-size:12px;font-weight:700;white-space:nowrap}
+.subject-level-chevron{color:var(--skin-color);font-size:15px;transition:transform .2s ease}
+.subject-level-dropdown[open] .subject-level-chevron{transform:rotate(180deg)}
+.subject-level-panel{padding:0 22px 20px 84px;border-top:1px solid var(--bg-black-50)}
+.subject-lesson-empty{display:flex;align-items:flex-start;gap:13px;margin-top:17px;padding:17px;border:1px dashed var(--bg-black-50);border-radius:12px;background:color-mix(in srgb,var(--bg-black-900) 55%,transparent)}
+.subject-lesson-empty>i{margin-top:2px;color:var(--skin-color);font-size:19px}
+.subject-lesson-empty strong{display:block;margin-bottom:4px;color:var(--text-black-900);font-size:14px}
+.subject-lesson-empty p{margin:0;color:var(--text-black-700);font-size:13px;line-height:1.65}
+.subject-lesson-list{margin:12px 0 0;padding-left:22px;color:var(--text-black-700)}
+.subject-lesson-list:empty{display:none}
+@media(max-width:600px){.subject-level-summary{gap:11px;padding:15px}.subject-level-summary .subject-level-icon{flex-basis:40px;width:40px;height:40px}.subject-level-heading strong{font-size:17px}.subject-level-count{font-size:11px;padding:5px 8px}.subject-level-panel{padding:0 14px 16px}.subject-lesson-empty{padding:13px}}
+
 </style>
 </head>
 <body>
@@ -69,13 +93,93 @@ body.dark .subject-level-card,body.dark .subject-library-empty{background:#222}
   <div class="subject-topline"><div class="subject-kicker"><i class="fas fa-language"></i> Teacher lesson library</div><div class="subject-breadcrumb"><a href="../../index.html#project">Explore more subjects</a><i class="fas fa-chevron-right"></i><span>French</span></div></div>
   <header class="subject-hero"><span class="subject-kicker">TIMSON'S LEARNING PLATFORM</span><h1>French lessons</h1><p>Explore French courses from A1 to C2. Choose a level and prepare lessons for your students.</p></header>
   <div class="subject-section-title"><h2>Choose a level</h2><p>Browse the course structure. Lesson materials will appear as they are published.</p></div>
-  <section class="subject-level-grid" aria-label="French course levels"><article class="subject-level-card"><div class="subject-level-icon"><i class="fas fa-language" aria-hidden="true"></i></div><h3>A1</h3><p>CEFR course level</p><span class="subject-level-status"><i class="fas fa-hourglass-half" aria-hidden="true"></i> Lessons being prepared</span></article>
-<article class="subject-level-card"><div class="subject-level-icon"><i class="fas fa-language" aria-hidden="true"></i></div><h3>A2</h3><p>CEFR course level</p><span class="subject-level-status"><i class="fas fa-hourglass-half" aria-hidden="true"></i> Lessons being prepared</span></article>
-<article class="subject-level-card"><div class="subject-level-icon"><i class="fas fa-language" aria-hidden="true"></i></div><h3>B1</h3><p>CEFR course level</p><span class="subject-level-status"><i class="fas fa-hourglass-half" aria-hidden="true"></i> Lessons being prepared</span></article>
-<article class="subject-level-card"><div class="subject-level-icon"><i class="fas fa-language" aria-hidden="true"></i></div><h3>B2</h3><p>CEFR course level</p><span class="subject-level-status"><i class="fas fa-hourglass-half" aria-hidden="true"></i> Lessons being prepared</span></article>
-<article class="subject-level-card"><div class="subject-level-icon"><i class="fas fa-language" aria-hidden="true"></i></div><h3>C1</h3><p>CEFR course level</p><span class="subject-level-status"><i class="fas fa-hourglass-half" aria-hidden="true"></i> Lessons being prepared</span></article>
-<article class="subject-level-card"><div class="subject-level-icon"><i class="fas fa-language" aria-hidden="true"></i></div><h3>C2</h3><p>CEFR course level</p><span class="subject-level-status"><i class="fas fa-hourglass-half" aria-hidden="true"></i> Lessons being prepared</span></article></section>
-  <section class="subject-library-empty"><div class="empty-icon"><i class="fas fa-language" aria-hidden="true"></i></div><div><h3>French lesson library is being prepared</h3><p>Course levels are set up, but lesson materials have not been published yet. When the curriculum is ready, teachers will be able to open a level, review the complete lesson list and select lessons for their classes.</p></div></section>
+  <section class="subject-level-list" aria-label="Course levels">
+<details class="subject-level-dropdown" open>
+    <summary class="subject-level-summary">
+     <span class="subject-level-icon"><i class="fas fa-language" aria-hidden="true"></i></span>
+     <span class="subject-level-heading"><strong>A1</strong><small>CEFR course level</small></span>
+     <span class="subject-level-count">0 lessons</span>
+     <i class="fas fa-chevron-down subject-level-chevron" aria-hidden="true"></i>
+    </summary>
+    <div class="subject-level-panel">
+     <div class="subject-lesson-empty"><i class="fas fa-folder-open" aria-hidden="true"></i><div><strong>No lessons added yet</strong><p>This is the lesson list for A1. Lesson titles and links can be added here when the course materials are ready.</p></div></div>
+     <ol class="subject-lesson-list" aria-label="A1 lessons">
+      <!-- Add lesson entries for A1 inside this list. -->
+     </ol>
+    </div>
+   </details>
+<details class="subject-level-dropdown">
+    <summary class="subject-level-summary">
+     <span class="subject-level-icon"><i class="fas fa-language" aria-hidden="true"></i></span>
+     <span class="subject-level-heading"><strong>A2</strong><small>CEFR course level</small></span>
+     <span class="subject-level-count">0 lessons</span>
+     <i class="fas fa-chevron-down subject-level-chevron" aria-hidden="true"></i>
+    </summary>
+    <div class="subject-level-panel">
+     <div class="subject-lesson-empty"><i class="fas fa-folder-open" aria-hidden="true"></i><div><strong>No lessons added yet</strong><p>This is the lesson list for A2. Lesson titles and links can be added here when the course materials are ready.</p></div></div>
+     <ol class="subject-lesson-list" aria-label="A2 lessons">
+      <!-- Add lesson entries for A2 inside this list. -->
+     </ol>
+    </div>
+   </details>
+<details class="subject-level-dropdown">
+    <summary class="subject-level-summary">
+     <span class="subject-level-icon"><i class="fas fa-language" aria-hidden="true"></i></span>
+     <span class="subject-level-heading"><strong>B1</strong><small>CEFR course level</small></span>
+     <span class="subject-level-count">0 lessons</span>
+     <i class="fas fa-chevron-down subject-level-chevron" aria-hidden="true"></i>
+    </summary>
+    <div class="subject-level-panel">
+     <div class="subject-lesson-empty"><i class="fas fa-folder-open" aria-hidden="true"></i><div><strong>No lessons added yet</strong><p>This is the lesson list for B1. Lesson titles and links can be added here when the course materials are ready.</p></div></div>
+     <ol class="subject-lesson-list" aria-label="B1 lessons">
+      <!-- Add lesson entries for B1 inside this list. -->
+     </ol>
+    </div>
+   </details>
+<details class="subject-level-dropdown">
+    <summary class="subject-level-summary">
+     <span class="subject-level-icon"><i class="fas fa-language" aria-hidden="true"></i></span>
+     <span class="subject-level-heading"><strong>B2</strong><small>CEFR course level</small></span>
+     <span class="subject-level-count">0 lessons</span>
+     <i class="fas fa-chevron-down subject-level-chevron" aria-hidden="true"></i>
+    </summary>
+    <div class="subject-level-panel">
+     <div class="subject-lesson-empty"><i class="fas fa-folder-open" aria-hidden="true"></i><div><strong>No lessons added yet</strong><p>This is the lesson list for B2. Lesson titles and links can be added here when the course materials are ready.</p></div></div>
+     <ol class="subject-lesson-list" aria-label="B2 lessons">
+      <!-- Add lesson entries for B2 inside this list. -->
+     </ol>
+    </div>
+   </details>
+<details class="subject-level-dropdown">
+    <summary class="subject-level-summary">
+     <span class="subject-level-icon"><i class="fas fa-language" aria-hidden="true"></i></span>
+     <span class="subject-level-heading"><strong>C1</strong><small>CEFR course level</small></span>
+     <span class="subject-level-count">0 lessons</span>
+     <i class="fas fa-chevron-down subject-level-chevron" aria-hidden="true"></i>
+    </summary>
+    <div class="subject-level-panel">
+     <div class="subject-lesson-empty"><i class="fas fa-folder-open" aria-hidden="true"></i><div><strong>No lessons added yet</strong><p>This is the lesson list for C1. Lesson titles and links can be added here when the course materials are ready.</p></div></div>
+     <ol class="subject-lesson-list" aria-label="C1 lessons">
+      <!-- Add lesson entries for C1 inside this list. -->
+     </ol>
+    </div>
+   </details>
+<details class="subject-level-dropdown">
+    <summary class="subject-level-summary">
+     <span class="subject-level-icon"><i class="fas fa-language" aria-hidden="true"></i></span>
+     <span class="subject-level-heading"><strong>C2</strong><small>CEFR course level</small></span>
+     <span class="subject-level-count">0 lessons</span>
+     <i class="fas fa-chevron-down subject-level-chevron" aria-hidden="true"></i>
+    </summary>
+    <div class="subject-level-panel">
+     <div class="subject-lesson-empty"><i class="fas fa-folder-open" aria-hidden="true"></i><div><strong>No lessons added yet</strong><p>This is the lesson list for C2. Lesson titles and links can be added here when the course materials are ready.</p></div></div>
+     <ol class="subject-lesson-list" aria-label="C2 lessons">
+      <!-- Add lesson entries for C2 inside this list. -->
+     </ol>
+    </div>
+   </details>
+</section>
+
   <p class="subject-footer-note"><i class="fas fa-circle-info"></i> These pages are connected to the homepage subject cards. Subject lesson access and teacher-to-student assignment will be added with the lesson libraries.</p>
  </div>
 </section>
