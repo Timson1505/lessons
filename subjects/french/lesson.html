@@ -36,11 +36,11 @@
   <ul class="nav">
     <li><a href="../../index.html"><i class="fa fa-home"></i> Accueil</a></li>
     <li><a href="index.html"><i class="fa fa-book-open"></i> Cours de français</a></li>
-    <li><a href="#partie-01"><i class="fa fa-bullseye"></i> Objectifs</a></li>
+    <li><a href="index.html"><i class="fa fa-list"></i> Tous les niveaux</a></li>
     <li><a href="#partie-03"><i class="fa fa-book"></i> Vocabulaire</a></li>
     <li><a href="#partie-05"><i class="fa fa-spell-check"></i> Grammaire</a></li>
     <li><a href="#partie-07"><i class="fa fa-book-reader"></i> Lecture</a></li>
-    <li><a href="#partie-09"><i class="fa fa-comments"></i> Expression orale</a></li>
+    <li><a href="../../account.html"><i class="fa fa-user"></i> Mon cabinet</a></li>
   </ul>
   <div class="sidebar-auth-list-item"><div class="sidebar-auth-actions" aria-label="Actions du compte">
     <a class="sidebar-auth-btn sidebar-signin" href="../../account.html#signin"><i class="fa fa-sign-in-alt"></i> Connexion</a>
@@ -66,7 +66,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../../nav-auth.js?v=20261118-cabinet-width1"></script>
 <script src="../../theme-controller.js?v=20261114-sidebar-parity1"></script>
-<script src="course-data.js"></script><script src="course-a1.js"></script><script src="course-a2.js"></script><script src="course-b1.js"></script><script src="course-b2.js"></script><script src="course-c1.js"></script><script src="course-c2.js"></script><script src="lesson.js?v=20261130-french-layout2"></script>
+<script src="lesson.js?v=20261130-supabase-protected"></script>
 <script>
 (()=>{const bouton=document.querySelector('.mobile-menu-toggle'),aside=document.querySelector('.aside'),voile=document.querySelector('.mobile-menu-overlay');const fermer=()=>{aside.classList.remove('menu-open');voile.classList.remove('active');voile.hidden=true;bouton.setAttribute('aria-expanded','false')};bouton.addEventListener('click',()=>{const ouvert=aside.classList.toggle('menu-open');voile.hidden=!ouvert;voile.classList.toggle('active',ouvert);bouton.setAttribute('aria-expanded',String(ouvert))});voile.addEventListener('click',fermer);aside.querySelectorAll('.nav a').forEach(lien=>lien.addEventListener('click',()=>{if(window.innerWidth<=991)fermer()}));})();
 </script>
