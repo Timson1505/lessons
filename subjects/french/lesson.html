@@ -24,6 +24,9 @@
 .lesson-bullet-list{padding-left:22px;line-height:1.8;color:var(--text-black-700)}
 .lesson-bullet-list li{margin:6px 0}
 @media(max-width:650px){.picture-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vocabulary-table th:first-child,.vocabulary-table td:first-child{width:42%}}
+
+.response-fields{display:grid;gap:11px;margin:14px 0}.response-field{display:grid;gap:7px;padding:12px;border:1px solid var(--bg-black-50);border-radius:12px;background:var(--bg-black-900)}.response-field>span{font-size:13px;font-weight:700;color:var(--text-black-900)}.response-field textarea,#exam-writing{width:100%;min-height:62px;padding:11px;border:1px solid var(--bg-black-50);border-radius:9px;background:var(--bg-black-100);color:var(--text-black-900);font:inherit;resize:vertical}.response-field textarea:focus,#exam-writing:focus{outline:2px solid var(--skin-color);outline-offset:1px}.lesson-check-button{margin:10px 0;padding:11px 16px;border:0;border-radius:9px;background:var(--skin-color);color:#fff;font:inherit;font-weight:700;cursor:pointer}.lesson-feedback{min-height:22px;margin:6px 0;color:var(--text-black-700);font-size:13px}.lesson-feedback.is-complete{color:#16834b}.writing-topics{display:grid;gap:12px;margin:15px 0}.writing-topics label{padding:13px;border:1px solid var(--bg-black-50);border-radius:10px;background:var(--bg-black-900);line-height:1.6}.exam-rubric{font-size:13px;color:var(--text-black-700);line-height:1.7}.picture-image{display:block;width:100%;height:112px;object-fit:cover;border-radius:10px;margin-bottom:9px}
+
 </style></head><body>
 <div class="main-container">
 <button class="mobile-menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -33,11 +36,11 @@
   <ul class="nav">
     <li><a href="../../index.html"><i class="fa fa-home"></i> Accueil</a></li>
     <li><a href="index.html"><i class="fa fa-book-open"></i> Cours de français</a></li>
-    <li><a href="#partie-01"><i class="fa fa-bullseye"></i> Objectifs</a></li>
+    <li><a href="index.html"><i class="fa fa-list"></i> Tous les niveaux</a></li>
     <li><a href="#partie-03"><i class="fa fa-book"></i> Vocabulaire</a></li>
     <li><a href="#partie-05"><i class="fa fa-spell-check"></i> Grammaire</a></li>
     <li><a href="#partie-07"><i class="fa fa-book-reader"></i> Lecture</a></li>
-    <li><a href="#partie-09"><i class="fa fa-comments"></i> Expression orale</a></li>
+    <li><a href="../../account.html"><i class="fa fa-user"></i> Mon cabinet</a></li>
   </ul>
   <div class="sidebar-auth-list-item"><div class="sidebar-auth-actions" aria-label="Actions du compte">
     <a class="sidebar-auth-btn sidebar-signin" href="../../account.html#signin"><i class="fa fa-sign-in-alt"></i> Connexion</a>
@@ -63,7 +66,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../../nav-auth.js?v=20261118-cabinet-width1"></script>
 <script src="../../theme-controller.js?v=20261114-sidebar-parity1"></script>
-<script src="course-data.js"></script><script src="course-a1.js"></script><script src="course-a2.js"></script><script src="course-b1.js"></script><script src="course-b2.js"></script><script src="course-c1.js"></script><script src="course-c2.js"></script><script src="lesson.js?v=20261130-french-layout2"></script>
+<script src="lesson.js?v=20261130-supabase-protected"></script>
 <script>
 (()=>{const bouton=document.querySelector('.mobile-menu-toggle'),aside=document.querySelector('.aside'),voile=document.querySelector('.mobile-menu-overlay');const fermer=()=>{aside.classList.remove('menu-open');voile.classList.remove('active');voile.hidden=true;bouton.setAttribute('aria-expanded','false')};bouton.addEventListener('click',()=>{const ouvert=aside.classList.toggle('menu-open');voile.hidden=!ouvert;voile.classList.toggle('active',ouvert);bouton.setAttribute('aria-expanded',String(ouvert))});voile.addEventListener('click',fermer);aside.querySelectorAll('.nav a').forEach(lien=>lien.addEventListener('click',()=>{if(window.innerWidth<=991)fermer()}));})();
 </script>

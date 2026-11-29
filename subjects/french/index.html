@@ -107,10 +107,10 @@ body.dark .subject-level-card,body.dark .subject-library-empty{background:#222}
  <div class="container">
   <div class="subject-topline"><div class="subject-kicker"><i class="fas fa-language"></i> Bibliothèque de cours pour enseignants</div><div class="subject-breadcrumb"><a href="../../index.html#project">Découvrir les autres matières</a><i class="fas fa-chevron-right"></i><span>Français</span></div></div>
   <header class="subject-hero"><span class="subject-kicker">PLATEFORME ÉDUCATIVE TIMSON'S</span><h1>Cours de français</h1><p>Découvrez les cours de français du niveau A1 au niveau C2. Choisissez un niveau et préparez vos cours.</p></header>
-  <div class="subject-section-title"><h2>Choisir un niveau</h2><p>Choisir un niveau to explore all lessons. Every lesson includes vocabulary, visual word prompts, grammar tables, written practice, reading, comprehension, speaking and homework.</p></div>
-  <div id="french-level-list" class="subject-level-list" aria-label="French levels"></div>
+  <div class="subject-section-title"><h2>Choisir un niveau</h2><p>Choisissez un niveau pour consulter les 29 leçons et l’examen final. Chaque leçon comprend du vocabulaire, des images, une explication grammaticale, deux exercices écrits, un texte à lire, six questions de compréhension et deux devoirs.</p></div>
+  <div id="french-level-list" class="subject-level-list" aria-label="Niveaux de français"></div>
 
-  <p class="subject-footer-note"><i class="fas fa-circle-info"></i> Le programme de français comprend 72 leçons réparties sur six niveaux du CECRL. Chaque niveau se termine par une évaluation complète.</p>
+  <p class="subject-footer-note"><i class="fas fa-circle-info"></i> Le programme de français comprend 180 leçons réparties sur six niveaux du CECRL : 29 leçons et un examen final par niveau.</p>
  </div>
 </section>
 </main>
@@ -150,7 +150,7 @@ body.dark .subject-level-card,body.dark .subject-library-empty{background:#222}
   const strong=document.createElement('strong');strong.textContent=level.id;
   const small=document.createElement('small');small.textContent=level.name+' · CECRL';
   heading.append(strong,small);
-  const count=document.createElement('span');count.className='subject-level-count';count.textContent=lessons.length+' leçons';
+  const count=document.createElement('span');count.className='subject-level-count';count.textContent=lessons.length+' leçons et un examen';
   const chevron=document.createElement('i');chevron.className='fas fa-chevron-down subject-level-chevron';
   summary.append(icon,heading,count,chevron);
   const panel=document.createElement('div');panel.className='subject-level-panel';
