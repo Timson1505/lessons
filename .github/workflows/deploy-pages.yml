@@ -45,7 +45,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import re
-          version = "20261115-cabinet-button3"
+          version = "20261118-cabinet-width1"
           shells = sorted(
               p for level in ("Beginner-*", "Elementary-*")
               for p in Path(".").glob(f"{level}/*/index.html")
