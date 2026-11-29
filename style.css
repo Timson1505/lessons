@@ -443,7 +443,6 @@ h3.my-profession {
 }
 .child.open {
     padding: 10px 20px;
-    max-height: 600px;
     transition: max-height 0.5s ease-in;
 }
 .level-link {

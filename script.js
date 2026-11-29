@@ -35,9 +35,37 @@ const phrases = ["clear structure", "practical English", "teacher guidance"];
   const buttons = document.querySelectorAll('.dropdown-title');
 
   buttons.forEach(btn => {
+    btn.setAttribute('aria-expanded', 'false');
+    const list = btn.nextElementSibling;
+    if (list) list.setAttribute('aria-hidden', 'true');
+
     btn.addEventListener('click', () => {
       const list = btn.nextElementSibling;
-      list.classList.toggle('open');
+      if (!list) return;
+
+      const isOpening = !list.classList.contains('open');
+      if (isOpening) {
+        list.classList.add('open');
+        list.setAttribute('aria-hidden', 'false');
+        btn.setAttribute('aria-expanded', 'true');
+        // Use the actual content height: long levels are never clipped.
+        list.style.maxHeight = list.scrollHeight + 'px';
+      } else {
+        list.style.maxHeight = list.scrollHeight + 'px';
+        requestAnimationFrame(() => {
+          list.style.maxHeight = '0px';
+          list.classList.remove('open');
+          list.setAttribute('aria-hidden', 'true');
+          btn.setAttribute('aria-expanded', 'false');
+        });
+      }
+    });
+  });
+
+  // Keep the full list visible after mobile/desktop layout changes.
+  window.addEventListener('resize', () => {
+    document.querySelectorAll('.child.open').forEach(list => {
+      list.style.maxHeight = list.scrollHeight + 'px';
     });
   });
 
