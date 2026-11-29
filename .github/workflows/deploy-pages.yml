@@ -56,7 +56,7 @@ jobs:
               html = path.read_text(encoding="utf-8")
               if f"lesson-loader.js?v={version}" not in html:
                   raise SystemExit(f"Stale lesson-loader URL in {path}")
-          french_levels = {"a1": r"number:\\d+,title:", "a2": r"number:\\d+,title:", "b1": r"make\\(\\d+,", "b2": r"make\\(\\d+,", "c1": r"make\\(\\d+,", "c2": r"make\\(\\d+,"}
+          french_levels = {"a1": r"number:\d+,title:", "a2": r"number:\d+,title:", "b1": r"make\(\d+,", "b2": r"make\(\d+,", "c1": r"make\(\d+,", "c2": r"make\(\d+,"}
           for level, pattern in french_levels.items():
               source = Path(f"subjects/french/course-{level}.js").read_text(encoding="utf-8")
               count = len(re.findall(pattern, source))
