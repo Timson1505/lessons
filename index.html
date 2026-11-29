@@ -515,12 +515,12 @@
                                     <p>New subjects and learning levels will be added soon.</p>
                                 </div>
                                 <div class="additional-subjects-grid">
-                                    <button class="additional-subject-card" type="button" data-subject="French"><i class="fas fa-language" aria-hidden="true"></i><span>French</span><small>Coming soon</small></button>
-                                    <button class="additional-subject-card" type="button" data-subject="Math"><i class="fas fa-calculator" aria-hidden="true"></i><span>Math</span><small>Coming soon</small></button>
-                                    <button class="additional-subject-card" type="button" data-subject="Biology"><i class="fas fa-dna" aria-hidden="true"></i><span>Biology</span><small>Coming soon</small></button>
-                                    <button class="additional-subject-card" type="button" data-subject="Chemistry"><i class="fas fa-flask" aria-hidden="true"></i><span>Chemistry</span><small>Coming soon</small></button>
+                                    <a class="additional-subject-card" href="subjects/french/index.html" aria-label="Open French lessons"><i class="fas fa-language" aria-hidden="true"></i><span>French</span><small>Coming soon</small><small>Open lessons</small></a>
+                                    <a class="additional-subject-card" href="subjects/math/index.html" aria-label="Open Math lessons"><i class="fas fa-calculator" aria-hidden="true"></i><span>Math</span><small>Coming soon</small><small>Open lessons</small></a>
+                                    <a class="additional-subject-card" href="subjects/biology/index.html" aria-label="Open Biology lessons"><i class="fas fa-dna" aria-hidden="true"></i><span>Biology</span><small>Coming soon</small><small>Open lessons</small></a>
+                                    <a class="additional-subject-card" href="subjects/chemistry/index.html" aria-label="Open Chemistry lessons"><i class="fas fa-flask" aria-hidden="true"></i><span>Chemistry</span><small>Coming soon</small><small>Open lessons</small></a>
                                 </div>
-                                <p class="additional-subject-feedback" id="additional-subject-feedback" role="status" aria-live="polite">Select a subject to see its availability.</p>
+                                
                     </section>
                 </div>
             </section>
@@ -629,15 +629,5 @@
       <script src="script.js"></script>
       <script src="theme-controller.js?v=20261114-sidebar-parity1"></script>
       <script src="school-showcase.js?v=20261108"></script>
-
-      <script>
-        document.querySelectorAll('.additional-subject-card').forEach(function (button) {
-          button.addEventListener('click', function () {
-            const subject = button.getAttribute('data-subject');
-            const feedback = document.getElementById('additional-subject-feedback');
-            if (feedback && subject) feedback.textContent = subject + ' lessons are coming soon. Subject levels and lessons will appear here when they are ready.';
-          });
-        });
-      </script>
     </body>
 </html>
