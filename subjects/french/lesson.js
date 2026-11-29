@@ -13,13 +13,13 @@ const list=items=>'<ul class="lesson-bullet-list">'+(items||[]).map(x=>'<li>'+es
 const table=(headers,rows,cls='grammar-table')=>'<div class="table-wrap"><table class="'+cls+'"><thead><tr>'+headers.map(h=>'<th>'+escapeHTML(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const splitSentences=value=>{
  const text=String(value||'').trim();
- const matches=[...text.matchAll(/(?:^|\\s)([a-z])\\)\\s*/gi)];
+ const matches=[...text.matchAll(/(?:^|\s)([a-z])\)\s*/gi)];
  if(!matches.length)return {instruction:'',sentences:text?[text]:[]};
- const instruction=text.slice(0,matches[0].index).replace(/[.:\\s]+$/,'').trim();
+ const instruction=text.slice(0,matches[0].index).replace(/[.:\s]+$/,'').trim();
  const sentences=matches.map((match,i)=>{
    const start=match.index+match[0].length;
    const end=i+1<matches.length?matches[i+1].index:text.length;
-   return text.slice(start,end).trim().replace(/[;\\s]+$/,'');
+   return text.slice(start,end).trim().replace(/[;\s]+$/,'');
  }).filter(Boolean);
  return {instruction,sentences};
 };
