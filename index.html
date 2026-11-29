@@ -112,19 +112,39 @@
 }
 
 
-/* Additional subjects: visible below the English lesson levels */
-.additional-subjects { margin: 34px 15px 12px; padding: 25px; border: 1px solid rgba(120,120,140,.16); border-radius: 16px; background: var(--bg-black-100, rgba(120,120,140,.045)); }
-.additional-subjects-heading { margin-bottom: 18px; text-align: left; }
-.additional-subjects-heading h3 { margin: 0 0 6px; color: var(--text-black-900, #302e4d); font-size: 21px; }
-.additional-subjects-heading p { margin: 0; color: var(--text-black-700, #504e70); }
-.additional-subjects-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.additional-subject-card { min-width: 0; min-height: 116px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 7px; padding: 17px; border: 1px solid rgba(120,120,140,.18); border-radius: 12px; background: var(--bg-black-50, #fff); color: var(--text-black-900, #302e4d); text-align: left; cursor: pointer; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; font: inherit; }
-.additional-subject-card:hover, .additional-subject-card:focus-visible { transform: translateY(-3px); border-color: var(--skin-color, #2878a8); box-shadow: 0 8px 22px rgba(0,0,0,.08); outline: none; }
-.additional-subject-card > i { color: var(--skin-color, #2878a8); font-size: 23px; }
+
+/* Keep the subject catalogue aligned with the full lesson-section container */
+.additional-subjects {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 30px 0 8px;
+    padding: clamp(20px, 3vw, 32px);
+    border: 1px solid rgba(120,120,140,.16);
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(120,120,140,.075), rgba(120,120,140,.025));
+}
+.additional-subjects-heading { margin: 0 0 22px; text-align: center; }
+.additional-subjects-heading h3 { margin: 0 0 8px; color: var(--text-black-900, #302e4d); font-size: clamp(20px, 2.2vw, 25px); font-weight: 700; }
+.additional-subjects-heading p { margin: 0; color: var(--text-black-700, #504e70); font-size: 14px; }
+.additional-subjects-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.additional-subject-card {
+    position: relative; overflow: hidden; min-width: 0; min-height: 145px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
+    padding: 20px 14px; border: 1px solid rgba(120,120,140,.17); border-radius: 16px;
+    background: var(--bg-black-100, #fff); color: var(--text-black-900, #302e4d);
+    text-align: center; cursor: pointer; font: inherit;
+    box-shadow: 0 5px 18px rgba(0,0,0,.035);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+.additional-subject-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--skin-color, #2878a8); opacity: .7; }
+.additional-subject-card:hover, .additional-subject-card:focus-visible { transform: translateY(-5px); border-color: var(--skin-color, #2878a8); box-shadow: 0 12px 26px rgba(0,0,0,.09); outline: none; }
+.additional-subject-card > i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: color-mix(in srgb, var(--skin-color, #2878a8) 12%, transparent); color: var(--skin-color, #2878a8); font-size: 22px; }
 .additional-subject-card > span { font-size: 17px; font-weight: 700; }
 .additional-subject-card > small { color: var(--text-black-700, #777); font-size: 12px; }
-.additional-subject-feedback { min-height: 20px; margin: 15px 0 0; color: var(--skin-color, #2878a8); font-size: 14px; }
-@media (max-width: 700px) { .additional-subjects { margin: 25px 5px 10px; padding: 17px; } .additional-subjects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } .additional-subject-card { min-height: 105px; padding: 13px; } }
+.additional-subject-feedback { min-height: 20px; margin: 18px 0 0; color: var(--skin-color, #2878a8); font-size: 13px; text-align: center; }
+@media (max-width: 850px) { .additional-subjects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .additional-subjects { margin-top: 22px; padding: 17px 13px; border-radius: 15px; } .additional-subjects-grid { gap: 10px; } .additional-subject-card { min-height: 125px; padding: 15px 9px; } }
+
 
 </style>
 </head>
@@ -465,7 +485,9 @@
                                 </div>
 
                             </div>
-                            <section class="additional-subjects" aria-labelledby="additional-subjects-title">
+                        </div>
+                    </div>
+                    <section class="additional-subjects" aria-labelledby="additional-subjects-title">
                                 <div class="additional-subjects-heading">
                                     <h3 id="additional-subjects-title">Explore more subjects</h3>
                                     <p>New subjects and learning levels will be added soon.</p>
@@ -477,10 +499,7 @@
                                     <button class="additional-subject-card" type="button" data-subject="Chemistry"><i class="fas fa-flask" aria-hidden="true"></i><span>Chemistry</span><small>Coming soon</small></button>
                                 </div>
                                 <p class="additional-subject-feedback" id="additional-subject-feedback" role="status" aria-live="polite">Select a subject to see its availability.</p>
-                            </section>
-                        </div>
-                        </div>
-                    </div>
+                    </section>
                 </div>
             </section>
             <!--======= Service Section End =======-->
