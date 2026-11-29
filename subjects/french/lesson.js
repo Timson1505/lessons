@@ -21,7 +21,7 @@ if(number===0){
 const lesson=lessons[number-1];
 if(!lesson){root.innerHTML='<p>Lesson not found. <a href="index.html">Return to French courses</a>.</p>';return;}
 const words=(lesson.words||[]).map(w=>'<tr><td><strong>'+escapeHTML(w[0])+'</strong></td><td>'+escapeHTML(w[1])+'<small class="word-translation-ru">'+escapeHTML(w[2]||'')+'</small></td></tr>').join('');
-const pictures=(lesson.pictures||[]).map(p=>'<article class="picture-card"><span class="emoji" aria-hidden="true">'+escapeHTML(p[0])+'</span><strong>'+escapeHTML(p[1])+'</strong><small>'+escapeHTML(p[2]||'')+'</small></article>').join('');
+const pictures=(lesson.pictures||[]).map(p=>'<article class="picture-card"><img class="picture-image" src="https://loremflickr.com/640/360/'+encodeURIComponent(p[2]||p[1])+'" alt="'+escapeHTML(p[2]||p[1])+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true"><span class="emoji" aria-hidden="true">'+escapeHTML(p[0])+'</span><strong>'+escapeHTML(p[1])+'</strong><small>'+escapeHTML(p[2]||'')+'</small></article>').join('');
 const grammar=lesson.grammar||{};
 const grammarRows=(grammar.table||[]).map(r=>[escapeHTML(r[0]),escapeHTML(r[1]),escapeHTML(r[2])]);
 const grammarExamples=(grammar.examples||[]).map(r=>[escapeHTML(r[0]),escapeHTML(r[1]),escapeHTML(r[2])]);
