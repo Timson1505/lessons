@@ -1,0 +1,24 @@
+(function(){
+const params=new URLSearchParams(location.search), level=params.get('level')||'A1', number=Number(params.get('lesson')||1), root=document.getElementById('lesson-root');
+const levels=window.FRENCH_COURSE||{}, lessons=levels[level]||[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const section=(title,body)=>'<section class="lesson-section"><h2>'+title+'</h2>'+body+'</section>';
+if(number===0){
+ const test=window.FRENCH_FINAL_TESTS[level];if(!test){root.innerHTML='<p>Unknown level.</p>';return;}
+ root.innerHTML='<header class="lesson-hero"><span class="lesson-kicker">CEFR '+level+' · Final assessment</span><h1>'+test.title+'</h1><p>End-of-level assessment. Complete all four sections. The oral interview should be assessed by a teacher.</p></header>'+section('Assessment sections','<div class="test-task"><h3>1. '+test.sections[0]+'</h3><p>'+test.tasks[0]+'</p></div><div class="test-task"><h3>2. '+test.sections[1]+'</h3><p>'+test.tasks[1]+'</p></div><div class="test-task"><h3>3. '+test.sections[2]+'</h3><p>'+test.tasks[2]+'</p></div><div class="test-task"><h3>4. '+test.sections[3]+'</h3><p>'+test.tasks[3]+'</p></div>')+section('Evaluation criteria','<ul class="task-list">'+test.criteria.map(x=>'<li>'+x+'</li>').join('')+'</ul>')+'<div class="lesson-actions"><button onclick="window.print()">Print final test</button><a href="index.html">Return to course</a></div>';return;
+}
+const d=lessons[number-1];if(!d){root.innerHTML='<p>Lesson not found. <a href="index.html">Return to French course</a>.</p>';return;}
+const words=d.words.map(w=>'<div class="word-card"><strong>'+esc(w[0])+'</strong><span>'+esc(w[1])+'</span></div>').join('');
+const pics=d.pictures.map(x=>{const p=x.split('|'),e=p[0].split(' ')[0],w=p[0].slice(e.length).trim();return '<div class="picture-card"><span class="emoji">'+e+'</span><strong>'+esc(w)+'</strong><div>'+esc(p[1])+'</div></div>';}).join('');
+const grammar='<table class="grammar-table"><thead><tr><th>Point</th><th>Explanation</th><th>Example</th></tr></thead><tbody><tr><td>'+esc(d.grammar)+'</td><td>Study the form, meaning and context. Notice how this structure helps you express the lesson topic with greater accuracy. Compare affirmative, negative and question forms where relevant.</td><td>'+esc(level==='A1'?'Je parle français.':level==='A2'?'Hier, j’ai visité le musée.':level==='B1'?'Si j’avais le temps, je voyagerais.':level==='B2'?'Bien que ce soit difficile, il faut persévérer.':level==='C1'?'Il convient que chacun prenne ses responsabilités.':'Encore faut-il que cette hypothèse soit étayée.')+'</td></tr><tr><td>Form and use</td><td>Identify the subject, verb form, agreement and word order. Use the structure in a complete sentence and connect it to the surrounding context.</td><td>'+esc(level==='A1'?'Est-ce que tu habites ici ?':level==='A2'?'Quand j’étais petit, je jouais dehors.':level==='B1'?'Les résultats seront publiés demain.':level==='B2'?'Cette mesure aurait dû être évaluée.':level==='C1'?'Ce raisonnement, si convaincant soit-il, mérite examen.':'À supposer que les données soient exactes, la conclusion demeure discutable.')+'</td></tr></tbody></table>';
+root.innerHTML='<header class="lesson-hero"><span class="lesson-kicker">French · CEFR '+level+' · Lesson '+number+' of '+lessons.length+'</span><h1>'+esc(d.title)+'</h1><p>Learning objective: build topic vocabulary, understand the target grammar, interpret a text and communicate your own ideas in French.</p></header>'+
+section('1. New words · 18 items','<div class="word-grid">'+words+'</div>')+
+section('2. Six picture words','<p>Look at each visual cue, say the French word aloud and create one sentence with it.</p><div class="picture-grid">'+pics+'</div>')+
+section('3. Grammar explanation','<h3>'+esc(d.grammar)+'</h3><p>Read the table, identify the pattern and notice how the examples express meaning. Your teacher can add further examples from the lesson discussion.</p>'+grammar)+
+section('4. Written practice','<ol class="task-list">'+d.exercises.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>')+
+section('5. Reading','<div class="reading-text" lang="fr">'+esc(d.reading)+'</div>')+
+section('6. Questions about the text','<ol class="task-list">'+d.questions.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>')+
+section('7. Oral exercise','<p>'+esc(d.oral)+'</p><p><strong>Speaking goal:</strong> use complete sentences, support your ideas with examples and ask follow-up questions.</p>')+
+section('8. Homework','<p><strong>Written task:</strong> '+esc(d.homework)+'</p><p><strong>Reading:</strong> find or read a second text on the same topic. Underline unfamiliar expressions and prepare a short oral summary for the next lesson.</p>')+
+'<div class="lesson-actions"><a href="index.html">All French lessons</a><button onclick="window.print()">Print lesson</button></div>';
+})();
