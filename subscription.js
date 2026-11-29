@@ -6,6 +6,9 @@
   const plans = {
     beginner: { title: 'Beginner', price: '$8', levels: 'Beginner 1, 2 & 3' },
     elementary: { title: 'Elementary', price: '$10', levels: 'Elementary 1, 2 & 3' },
+    intermediate: { title: 'Intermediate', price: '$10', levels: 'Intermediate' },
+    upper_intermediate: { title: 'Upper-Intermediate', price: '$10', levels: 'Upper-Intermediate' },
+    advanced: { title: 'Advanced', price: '$12', levels: 'Advanced' },
     all_lessons: { title: 'All lessons', price: '$12', levels: 'All available lesson levels' }
   };
 
