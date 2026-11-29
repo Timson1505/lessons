@@ -111,6 +111,21 @@
     .level-link > a .lesson-link-icon { flex-basis: 16px; width: 16px; }
 }
 
+
+/* Additional subjects: visible below the English lesson levels */
+.additional-subjects { margin: 34px 15px 12px; padding: 25px; border: 1px solid rgba(120,120,140,.16); border-radius: 16px; background: var(--bg-black-100, rgba(120,120,140,.045)); }
+.additional-subjects-heading { margin-bottom: 18px; text-align: left; }
+.additional-subjects-heading h3 { margin: 0 0 6px; color: var(--text-black-900, #302e4d); font-size: 21px; }
+.additional-subjects-heading p { margin: 0; color: var(--text-black-700, #504e70); }
+.additional-subjects-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.additional-subject-card { min-width: 0; min-height: 116px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 7px; padding: 17px; border: 1px solid rgba(120,120,140,.18); border-radius: 12px; background: var(--bg-black-50, #fff); color: var(--text-black-900, #302e4d); text-align: left; cursor: pointer; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; font: inherit; }
+.additional-subject-card:hover, .additional-subject-card:focus-visible { transform: translateY(-3px); border-color: var(--skin-color, #2878a8); box-shadow: 0 8px 22px rgba(0,0,0,.08); outline: none; }
+.additional-subject-card > i { color: var(--skin-color, #2878a8); font-size: 23px; }
+.additional-subject-card > span { font-size: 17px; font-weight: 700; }
+.additional-subject-card > small { color: var(--text-black-700, #777); font-size: 12px; }
+.additional-subject-feedback { min-height: 20px; margin: 15px 0 0; color: var(--skin-color, #2878a8); font-size: 14px; }
+@media (max-width: 700px) { .additional-subjects { margin: 25px 5px 10px; padding: 17px; } .additional-subjects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } .additional-subject-card { min-height: 105px; padding: 13px; } }
+
 </style>
 </head>
 
@@ -450,6 +465,20 @@
                                 </div>
 
                             </div>
+                            <section class="additional-subjects" aria-labelledby="additional-subjects-title">
+                                <div class="additional-subjects-heading">
+                                    <h3 id="additional-subjects-title">Explore more subjects</h3>
+                                    <p>New subjects and learning levels will be added soon.</p>
+                                </div>
+                                <div class="additional-subjects-grid">
+                                    <button class="additional-subject-card" type="button" data-subject="French"><i class="fas fa-language" aria-hidden="true"></i><span>French</span><small>Coming soon</small></button>
+                                    <button class="additional-subject-card" type="button" data-subject="Math"><i class="fas fa-calculator" aria-hidden="true"></i><span>Math</span><small>Coming soon</small></button>
+                                    <button class="additional-subject-card" type="button" data-subject="Biology"><i class="fas fa-dna" aria-hidden="true"></i><span>Biology</span><small>Coming soon</small></button>
+                                    <button class="additional-subject-card" type="button" data-subject="Chemistry"><i class="fas fa-flask" aria-hidden="true"></i><span>Chemistry</span><small>Coming soon</small></button>
+                                </div>
+                                <p class="additional-subject-feedback" id="additional-subject-feedback" role="status" aria-live="polite">Select a subject to see its availability.</p>
+                            </section>
+                        </div>
                         </div>
                     </div>
                 </div>
@@ -642,5 +671,15 @@
       <script src="script.js"></script>
       <script src="theme-controller.js?v=20261114-sidebar-parity1"></script>
       <script src="school-showcase.js?v=20261108"></script>
+
+      <script>
+        document.querySelectorAll('.additional-subject-card').forEach(function (button) {
+          button.addEventListener('click', function () {
+            const subject = button.getAttribute('data-subject');
+            const feedback = document.getElementById('additional-subject-feedback');
+            if (feedback && subject) feedback.textContent = subject + ' lessons are coming soon. Subject levels and lessons will appear here when they are ready.';
+          });
+        });
+      </script>
     </body>
 </html>
