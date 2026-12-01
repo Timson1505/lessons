@@ -25,7 +25,18 @@ async function init(){
   section.append(btn,feedback);
  });
  const complete=document.createElement('button');complete.type='button';complete.className='lesson-check-button';complete.textContent='Marquer la leçon comme terminée';
- const feedback=document.createElement('p');feedback.className='lesson-feedback';complete.addEventListener('click',()=>{try{localStorage.setItem('timsons-fr-'+level+'-'+number,'completed');}catch(_){}feedback.textContent='Leçon marquée comme terminée sur cet appareil.';});
+ const feedback=document.createElement('p');feedback.className='lesson-feedback';feedback.setAttribute('aria-live','polite');
+ const progressTable='student_lesson_progress',levelSlug='French-'+level;
+ const {data:existingProgress,error:progressReadError}=await db.from(progressTable).select('completed_at').eq('student_id',session.user.id).eq('lesson_path',path).maybeSingle();
+ if(progressReadError){console.warn('Progression non chargée:',progressReadError.message);}
+ if(existingProgress){complete.disabled=true;complete.textContent='Leçon terminée ✓';feedback.textContent='Progression enregistrée dans votre compte le '+new Date(existingProgress.completed_at).toLocaleDateString('fr-FR')+'.';feedback.classList.add('is-complete');}
+ complete.addEventListener('click',async()=>{
+  complete.disabled=true;complete.textContent='Enregistrement…';feedback.textContent='';
+  const now=new Date().toISOString();
+  const {error}=await db.from(progressTable).upsert({student_id:session.user.id,level_slug:levelSlug,lesson_path:path,completed_at:now,updated_at:now},{onConflict:'student_id,lesson_path'});
+  if(error){complete.disabled=false;complete.textContent='Réessayer';feedback.textContent='Impossible d’enregistrer la progression. Réessayez.';console.error('French lesson progress save failed:',error);return;}
+  complete.textContent='Leçon terminée ✓';feedback.textContent='Votre progression est enregistrée dans votre compte et synchronisée avec votre tableau de bord.';feedback.classList.add('is-complete');
+ });
  root.append(complete,feedback);
  const nav=document.createElement('div');nav.className='lesson-bottom-nav';nav.innerHTML='<a href="lesson.html?level='+level+'&lesson='+Math.max(1,number-1)+'">← Leçon précédente</a><a href="lesson.html?level='+level+'&lesson='+Math.min(29,number+1)+'">Leçon suivante →</a>';root.append(nav);
 }
