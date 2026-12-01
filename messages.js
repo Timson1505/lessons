@@ -36,9 +36,9 @@
       const p=await db.from('profiles').select('id,name,role').in('id',ids);
       if(!p.error)(p.data||[]).forEach(v=>names.set(v.id,(v.name||'User')+' · '+v.role));
     }
-    const {data:allMessages,msgError}=await db.from('message_replies').select('conversation_id,sender_id,read_at');
+    const {data:allMessages,error:messagesError}=await db.from('message_replies').select('conversation_id,sender_id,read_at');
     const unread=new Map();
-    if(!msgError)(allMessages||[]).forEach(m=>{if(m.sender_id!==user.id&&!m.read_at)unread.set(m.conversation_id,(unread.get(m.conversation_id)||0)+1);});
+    if(!messagesError)(allMessages||[]).forEach(m=>{if(m.sender_id!==user.id&&!m.read_at)unread.set(m.conversation_id,(unread.get(m.conversation_id)||0)+1);});
     const host=$('thread-list');host.replaceChildren();
     if(!conversations.length){const p=document.createElement('p');p.className='empty-chat';p.textContent=isAdmin?'No conversations yet.':'You have not contacted the administrator yet.';host.appendChild(p);return;}
     conversations.forEach(c=>{
