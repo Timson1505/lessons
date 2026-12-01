@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messages | Timson's English Lessons</title>
+<link rel="icon" href="timson_icon.png">
+<link rel="stylesheet" href="roles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+.messaging-shell{max-width:1180px;margin:28px auto;padding:0 18px 40px}.messaging-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}.messaging-head h1{margin:0;font-size:clamp(25px,4vw,36px)}.messaging-head p{margin:6px 0 0;color:var(--muted,#68738a)}.messaging-layout{display:grid;grid-template-columns:minmax(250px,.75fr) minmax(0,1.5fr);gap:18px;min-height:620px}.thread-panel,.chat-panel{background:var(--surface,#fff);border:1px solid var(--line,#dfe3ed);border-radius:18px;box-shadow:0 10px 30px rgba(31,42,68,.06);min-width:0}.thread-panel{padding:16px}.thread-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.thread-heading h2,.chat-heading h2{margin:0;font-size:18px}.thread-list{display:grid;gap:8px}.thread-item{width:100%;text-align:left;border:1px solid var(--line,#e2e6ef);border-radius:12px;background:var(--surface,#fff);padding:13px;cursor:pointer;color:var(--ink,#20283a);font:inherit}.thread-item.active{border-color:var(--brand,#4148b8);background:#f2f3ff}.thread-item strong,.thread-item small,.thread-item span{display:block;overflow-wrap:anywhere}.thread-item small{margin-top:5px;color:var(--muted,#68738a);font-size:12px}.thread-item .unread{display:inline-block;margin-top:7px;color:#9a4b00;font-size:11px;font-weight:800}.chat-panel{display:flex;flex-direction:column;overflow:hidden}.chat-heading{padding:18px 20px;border-bottom:1px solid var(--line,#e5e8ef)}.chat-heading p{margin:6px 0 0;color:var(--muted,#68738a);font-size:13px}.chat-messages{padding:20px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:320px;max-height:470px;overflow:auto;background:linear-gradient(180deg,#fbfcff,#f7f8fc)}.message-bubble{max-width:min(82%,620px);padding:12px 14px;border-radius:15px;background:#fff;border:1px solid #e4e7ef;box-shadow:0 3px 10px rgba(30,40,80,.04);align-self:flex-start;overflow-wrap:anywhere}.message-bubble.mine{align-self:flex-end;background:#4148b8;color:#fff;border-color:#4148b8}.message-bubble .message-meta{display:block;margin-top:7px;font-size:11px;opacity:.72}.chat-composer{padding:16px 18px;border-top:1px solid var(--line,#e5e8ef);display:grid;gap:10px}.chat-composer input,.chat-composer textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line,#d8deea);border-radius:10px;background:var(--surface,#fff);color:var(--ink,#20283a);font:inherit}.chat-composer textarea{min-height:88px;resize:vertical}.composer-actions{display:flex;justify-content:space-between;align-items:center;gap:10px}.empty-chat{margin:auto;text-align:center;color:var(--muted,#68738a);padding:28px}.message-status{min-height:20px;font-size:13px}.message-status.error{color:#b42318}.message-status.success{color:#167344}.back-dashboard{color:var(--brand,#4148b8);font-weight:700;text-decoration:none}@media(max-width:760px){.messaging-layout{grid-template-columns:1fr;min-height:0}.thread-panel{max-height:300px;overflow:auto}.chat-messages{min-height:260px;max-height:55vh}.messaging-head{align-items:flex-start;flex-direction:column}.message-bubble{max-width:92%}}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html">Timson's <span>English Lessons</span></a><div class="top-actions"><span id="current-user-label" class="session-email">Loading account…</span><button id="logout-btn" class="button button-light" type="button">Log out</button></div></header>
+<main class="messaging-shell">
+<div class="messaging-head"><div><p class="eyebrow">PRIVATE SCHOOL MESSAGING</p><h1>Messages</h1><p id="messaging-intro">Communicate directly with the Timson's administrator.</p></div><a id="dashboard-link" class="back-dashboard" href="index.html">← Dashboard</a></div>
+<div class="messaging-layout">
+<aside class="thread-panel"><div class="thread-heading"><h2 id="thread-list-title">Your conversations</h2><button id="new-thread-btn" class="button button-primary" type="button">New message</button></div><div id="thread-list" class="thread-list"><p class="empty-chat">Loading conversations…</p></div></aside>
+<section class="chat-panel" aria-label="Conversation">
+<div class="chat-heading"><h2 id="chat-title">Select a conversation</h2><p id="chat-subtitle">Your messages with the administrator will appear here.</p></div>
+<div id="chat-messages" class="chat-messages"><p class="empty-chat">Choose a conversation or start a new one.</p></div>
+<form id="message-form" class="chat-composer" hidden>
+<input id="message-subject" maxlength="160" placeholder="Subject (e.g. Lesson access question)" aria-label="Conversation subject">
+<textarea id="message-body" maxlength="5000" required placeholder="Write your message…"></textarea>
+<div class="composer-actions"><span id="message-status" class="message-status" role="status"></span><button id="send-message" class="button button-primary" type="submit">Send message</button></div>
+</form>
+</section>
+</div>
+</main>
+<script src="messages.js?v=20261201-twoway1"></script>
+</body></html>
