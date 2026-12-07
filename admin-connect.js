@@ -91,7 +91,8 @@
     if(studentId===teacherId){msg('assignment-message','A student cannot be their own teacher.',true);return;}
     const student=accounts.find(a=>a.user_id===studentId),teacher=accounts.find(a=>a.user_id===teacherId);
     const previous=connections[studentId];
-    const prompt=previous&&previous!=='Not connected'?'This student is currently connected to '+previous+'. Reassign to '+(teacher.role==='admin'?'Administrator':'teacher')+' '+(teacher.full_name||teacher.email)+'?':'Connect '+(student.full_name||student.email)+' to '+(teacher.role==='admin'?'Administrator':'teacher')+' '+(teacher.full_name||teacher.email)+'?';
+    const previousTeacher=previous?.status==='active'?(previous.teacher_name||previous.teacher_email||'the current teacher'):null;
+    const prompt=previousTeacher?'This student is currently connected to '+previousTeacher+'. Reassign to '+(teacher.role==='admin'?'Administrator':'teacher')+' '+(teacher.full_name||teacher.email)+'?':'Connect '+(student.full_name||student.email)+' to '+(teacher.role==='admin'?'Administrator':'teacher')+' '+(teacher.full_name||teacher.email)+'?';
     if(!window.confirm(prompt))return;
     const button=$('connect');button.disabled=true;button.textContent='Connecting…';
     const {data,error}=await client.rpc('admin_assign_student_to_teacher',{p_student_id:studentId,p_teacher_id:teacherId});
