@@ -1062,6 +1062,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_squK4xnTjeRDy-I88MuWeQ_V3YUd3cf
   void loadInviteTeachers();
   document.getElementById('create-invite-btn')?.addEventListener('click', createTeacherInvite);
   document.getElementById('refresh-students-btn')?.addEventListener('click', loadTeacherStudents);
+  window.addEventListener('timsons:refresh-students', () => { void loadTeacherStudents(); });
   document.getElementById('student-rating-form')?.addEventListener('submit', saveStudentRating);
   document.getElementById('teacher-student-search')?.addEventListener('input', renderTeacherStudents);
   document.getElementById('teacher-student-level')?.addEventListener('change', renderTeacherStudents);
