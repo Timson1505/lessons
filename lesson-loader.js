@@ -35,7 +35,17 @@ async function run(){
    // theme.js was removed during the protected-viewer migration; the viewer below supplies theme controls.
    else if(clean.endsWith("/theme.js")||clean==="theme.js")script.remove();
  });
- doc.querySelectorAll('link[rel~="icon"]').forEach(link=>{
+ // Ensure every English lesson has the student completion control, including
+// newer levels whose stored HTML predates the progress script integration.
+const lessonSegments=dir.split("/").filter(Boolean);
+const isTestPage=lessonSegments.some(segment=>segment.toLowerCase()==="test");
+const isFrenchCourse=/^French-/i.test(lessonSegments[0]||"");
+if(!isTestPage && !isFrenchCourse && !doc.querySelector('script[src*="student-progress.js"]')){
+  const progressScript=doc.createElement("script");
+  progressScript.src=ROOT+"student-progress.js?v=20261207-homework-position";
+  doc.body.append(progressScript);
+}
+doc.querySelectorAll('link[rel~="icon"]').forEach(link=>{
    const href=link.getAttribute("href")||"";
    if(href.endsWith("media/logo.png"))link.setAttribute("href",ROOT+"media/logo.png");
  });
