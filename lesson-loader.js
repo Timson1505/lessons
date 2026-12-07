@@ -31,6 +31,7 @@ async function run(){
    const src=script.getAttribute("src")||"";
    const clean=src.split("?")[0].split("#")[0];
    if(clean==="script.js"||clean.endsWith("/script.js"))script.setAttribute("src",ROOT+"script.js");
+   else if(clean.endsWith("/student-progress.js"))script.setAttribute("src",ROOT+"student-progress.js?v=20261207-homework-position");
    // theme.js was removed during the protected-viewer migration; the viewer below supplies theme controls.
    else if(clean.endsWith("/theme.js")||clean==="theme.js")script.remove();
  });
