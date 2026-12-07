@@ -1774,3 +1774,48 @@ body { font-family: "Times New Roman", Times, serif; font-size: 15px; }
   .aside .logo a { font-size:44px !important; }
   .aside .logo a span { font-size:52px !important; }
 }
+
+
+/* Hamburger navigation: clear touch targets, keyboard focus and scroll containment. */
+.mobile-menu-toggle {
+    pointer-events: auto;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+.mobile-menu-toggle:focus-visible {
+    outline: 3px solid var(--skin-color, #2878a8);
+    outline-offset: 3px;
+}
+.mobile-menu-overlay {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+.aside.active {
+    box-shadow: 12px 0 36px rgba(0, 0, 0, .16);
+}
+.aside .nav a,
+.aside .dropdown-title,
+.aside .sidebar-auth-btn {
+    touch-action: manipulation;
+}
+@media (max-width: 767px) {
+    .aside {
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: max(28px, env(safe-area-inset-bottom));
+    }
+    .aside .nav li a,
+    .aside .dropdown-title,
+    .aside .sidebar-auth-btn {
+        min-height: 44px;
+    }
+    .mobile-menu-toggle {
+        top: max(16px, env(safe-area-inset-top));
+        left: max(16px, env(safe-area-inset-left));
+        z-index: 1003;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .aside { transition: none !important; }
+    .mobile-menu-toggle span { transition: none !important; }
+}

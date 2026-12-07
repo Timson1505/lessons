@@ -70,38 +70,133 @@ const phrases = ["clear structure", "practical English", "teacher guidance"];
   });
 
 
-/* Shared responsive navigation for the homepage and protected lesson viewer. */
+/* Accessible responsive navigation for the homepage and protected lesson viewer. */
 (() => {
   function initResponsiveNavigation() {
     const toggle = document.querySelector('.lesson-mobile-menu-toggle, .mobile-menu-toggle');
     const sidebar = document.querySelector('.aside');
-    const overlay = document.querySelector('.lesson-mobile-menu-overlay, .mobile-menu-overlay');
-    if (!toggle || !sidebar || !overlay || toggle.dataset.menuReady === 'true') return;
-    toggle.dataset.menuReady = 'true';
+    if (!toggle || !sidebar || toggle.dataset.menuReady === 'true') return;
 
-    function setMenuOpen(open) {
-      sidebar.classList.toggle('active', open);
-      document.body.classList.toggle('lesson-menu-open', open);
-      document.body.classList.toggle('menu-open', open && toggle.classList.contains('mobile-menu-toggle'));
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
-      overlay.hidden = !open;
-      overlay.setAttribute('aria-hidden', String(!open));
+    let overlay = document.querySelector('.lesson-mobile-menu-overlay, .mobile-menu-overlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.className = toggle.classList.contains('lesson-mobile-menu-toggle')
+        ? 'lesson-mobile-menu-overlay'
+        : 'mobile-menu-overlay';
+      overlay.hidden = true;
+      document.body.appendChild(overlay);
+    }
+
+    toggle.dataset.menuReady = 'true';
+    if (!sidebar.id) sidebar.id = 'site-navigation';
+    toggle.setAttribute('aria-controls', sidebar.id);
+    toggle.setAttribute('aria-haspopup', 'true');
+
+    const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
+    let isOpen = false;
+    let lastFocusedElement = null;
+
+    function setMenuOpen(open, options = {}) {
+      const shouldOpen = Boolean(open && isMobile());
+      isOpen = shouldOpen;
+
+      sidebar.classList.toggle('active', shouldOpen);
+      document.body.classList.toggle('menu-open', shouldOpen);
+      document.body.classList.toggle('lesson-menu-open', shouldOpen);
+      toggle.setAttribute('aria-expanded', String(shouldOpen));
+      toggle.setAttribute('aria-label', shouldOpen ? 'Close navigation menu' : 'Open navigation menu');
+      toggle.setAttribute('title', shouldOpen ? 'Close navigation menu' : 'Open navigation menu');
+      overlay.hidden = !shouldOpen;
+      overlay.setAttribute('aria-hidden', String(!shouldOpen));
+      sidebar.setAttribute('aria-hidden', String(isMobile() && !shouldOpen));
+      sidebar.inert = isMobile() && !shouldOpen;
+
+      if (shouldOpen) {
+        lastFocusedElement = document.activeElement;
+        requestAnimationFrame(() => {
+          const firstItem = sidebar.querySelector('.nav a, .dropdown-title, .sidebar-auth-actions a, .lesson-sidebar-cabinet');
+          if (firstItem) firstItem.focus();
+        });
+      } else if (options.restoreFocus && toggle.isConnected) {
+        toggle.focus();
+      }
     }
 
     toggle.addEventListener('click', () => {
-      setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true');
+      setMenuOpen(!isOpen);
     });
-    overlay.addEventListener('click', () => setMenuOpen(false));
-    sidebar.querySelectorAll('.nav a, .sidebar-auth-actions a, .lesson-sidebar-cabinet').forEach(link => {
-      link.addEventListener('click', () => setMenuOpen(false));
+
+    overlay.addEventListener('click', () => {
+      setMenuOpen(false, { restoreFocus: true });
     });
+
+    sidebar.addEventListener('click', event => {
+      const link = event.target.closest('a');
+      if (link && (link.closest('.nav') || link.closest('.sidebar-auth-actions') || link.closest('.lesson-sidebar-cabinet'))) {
+        setMenuOpen(false);
+      }
+    });
+
     document.addEventListener('keydown', event => {
-      if (event.key === 'Escape') setMenuOpen(false);
+      if (!isOpen) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMenuOpen(false, { restoreFocus: true });
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+      const focusable = [...sidebar.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )].filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true');
+
+      if (!focusable.length) {
+        event.preventDefault();
+        toggle.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === sidebar)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
+
     window.addEventListener('resize', () => {
-      if (window.innerWidth >= 768) setMenuOpen(false);
+      if (!isMobile()) {
+        isOpen = false;
+        sidebar.classList.remove('active');
+        document.body.classList.remove('menu-open', 'lesson-menu-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Open navigation menu');
+        overlay.hidden = true;
+        overlay.setAttribute('aria-hidden', 'true');
+        sidebar.removeAttribute('aria-hidden');
+        sidebar.inert = false;
+      } else {
+        sidebar.setAttribute('aria-hidden', String(!isOpen));
+        sidebar.inert = !isOpen;
+      }
     });
+
+    // Correct initial state and make the closed off-canvas menu unreachable by keyboard.
+    if (isMobile()) {
+      sidebar.setAttribute('aria-hidden', 'true');
+      sidebar.inert = true;
+    } else {
+      sidebar.removeAttribute('aria-hidden');
+      sidebar.inert = false;
+    }
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Open navigation menu');
+    overlay.hidden = true;
+    overlay.setAttribute('aria-hidden', 'true');
   }
 
   if (document.readyState === 'loading') {
