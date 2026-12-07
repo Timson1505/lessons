@@ -515,6 +515,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_squK4xnTjeRDy-I88MuWeQ_V3YUd3cf
     }
 
     await loadTeacherStudents();
+    window.dispatchEvent(new Event('timsons:invite-created'));
   }
 
 
