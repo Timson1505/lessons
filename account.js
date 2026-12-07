@@ -46,6 +46,27 @@ document.addEventListener('DOMContentLoaded', () => {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
 
+  async function previewTeacherInvite() {
+    if (!inviteFromUrl) return;
+    const panel = document.getElementById('invite-preview');
+    if (!panel) return;
+    panel.classList.remove('hidden');
+    panel.textContent = 'Validating your teacher invitation…';
+    const { data, error } = await supabase.rpc('preview_teacher_invite', { p_token: inviteFromUrl });
+    if (error) {
+      panel.textContent = 'This invitation cannot currently be used. ' + error.message;
+      panel.classList.add('error');
+      return;
+    }
+    const preview = Array.isArray(data) ? data[0] : data;
+    panel.replaceChildren();
+    const heading = document.createElement('strong');
+    heading.textContent = 'You are registering to study with ' + (preview?.teacher_name || 'your teacher') + '.';
+    const detail = document.createElement('p');
+    detail.textContent = preview?.expires_at ? 'Invitation expires: ' + new Date(preview.expires_at).toLocaleString() : 'Please complete registration to join this class.';
+    panel.append(heading, detail);
+  }
+
   function showTab(tab) {
     const isSignIn = tab === 'signin';
     signInForm.classList.toggle('hidden', !isSignIn);
@@ -64,6 +85,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (invitedEmail) {
     const emailInput = signUpForm?.querySelector('input[name="email"]');
     if (emailInput) emailInput.value = invitedEmail;
+  }
+  if (inviteFromUrl) {
+    const roleField = signUpForm?.querySelector('[name="requested_role"]');
+    if (roleField) { roleField.value = 'student'; roleField.disabled = true; }
+    const roleLabel = signUpForm?.querySelector('label[for="signup-role"]');
+    if (roleLabel) roleLabel.textContent = 'Registration type';
+    const roleHint = signUpForm?.querySelector('.account-hint');
+    if (roleHint) roleHint.textContent = 'This invitation is for a student account. Your account will be connected to the inviting teacher after registration and sign-in are complete.';
   }
   if (invitedPhone) {
     const phoneInput = signUpForm?.querySelector('input[name="phone"]');
@@ -211,6 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  if (inviteFromUrl) void previewTeacherInvite();
   showTab(window.location.hash.toLowerCase() === '#signup' ? 'signup' : 'signin');
 
   // A returning user with a valid saved session should go straight to their dashboard.

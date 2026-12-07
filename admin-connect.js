@@ -6,15 +6,42 @@
   const $ = id => document.getElementById(id);
   let accounts = [];
   let connections = {};
+  let connectionHistory = [];
   const msg = (id, text, error=false) => { const el=$(id); el.textContent=text||''; el.className='message'+(text?(error?' error':' success'):''); };
   function renderAccounts(){
     const term = $('search').value.trim().toLocaleLowerCase();
     const rows = accounts.filter(a => [a.full_name,a.email,a.role].some(v=>String(v||'').toLocaleLowerCase().includes(term)));
     const body=$('accounts'); body.replaceChildren();
-    if(!rows.length){body.innerHTML='<tr><td colspan="5">No matching accounts.</td></tr>';return;}
+    if(!rows.length){body.innerHTML='<tr><td colspan="8">No matching accounts.</td></tr>';return;}
     rows.forEach(a=>{
       const tr=document.createElement('tr');
-      [a.full_name||'—',a.email||'—',a.role||'—',connections[a.user_id]||'Not connected',a.created_at?new Date(a.created_at).toLocaleDateString():'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+      const connection=connections[a.user_id];
+      const values=[a.full_name||'—',a.email||'—',a.role||'—',connection?.status==='active'?(connection.teacher_name||connection.teacher_email||'Assigned teacher'):'Not connected',connection?.status==='active'?(connection.connection_method||'legacy'):'—',connection?.status==='active'&&connection.connected_at?new Date(connection.connected_at).toLocaleString():'—',a.created_at?new Date(a.created_at).toLocaleDateString():'—'];
+      values.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+      const action=document.createElement('td');
+      if(a.role==='student'&&connection?.status==='active'){
+        const disconnect=document.createElement('button');disconnect.type='button';disconnect.className='button light';disconnect.textContent='Disconnect';
+        disconnect.addEventListener('click',async()=>{
+          if(!window.confirm('Disconnect '+(a.full_name||a.email||'this student')+' from '+(connection.teacher_name||'the current teacher')+'? The account and learning history will be preserved.'))return;
+          disconnect.disabled=true;
+          const {error}=await client.rpc('admin_disconnect_student_from_teacher',{p_student_id:a.user_id});
+          if(error){disconnect.disabled=false;msg('table-message','Disconnection failed: '+error.message,true);return;}
+          msg('table-message','Student disconnected. Account and learning history were preserved.');
+          await load();
+        });
+        action.appendChild(disconnect);
+      } else { action.textContent='—'; }
+      tr.appendChild(action);
+      body.appendChild(tr);
+    });
+  }
+  function renderHistory(){
+    const body=$('connection-history'); if(!body)return; body.replaceChildren();
+    if(!connectionHistory.length){body.innerHTML='<tr><td colspan="6">No connection history is available yet.</td></tr>';return;}
+    connectionHistory.forEach(row=>{
+      const tr=document.createElement('tr');
+      const values=[row.student_name||row.student_email||'Student',row.teacher_name||row.teacher_email||'Teacher',row.connection_method||'legacy',row.connected_at?new Date(row.connected_at).toLocaleString():'—',row.status||'—',row.created_by||'—'];
+      values.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td);});
       body.appendChild(tr);
     });
   }
@@ -35,17 +62,17 @@
     else msg('assignment-message','Accounts loaded. Choose a student and a teacher.');
     await loadConnections();
     renderAccounts();
+    renderHistory();
   }
   async function loadConnections(){
-    // The admin-only RPC returns all accounts. This RPC returns only linked students for the current teacher,
-    // so connection labels are loaded through a dedicated admin-only SQL function if available.
-    const {data,error}=await client.rpc('admin_list_student_teacher_connections');
+    const {data,error}=await client.rpc('admin_list_connection_history');
     if(!error && Array.isArray(data)){
+      connectionHistory=data;
       connections={};
-      data.forEach(row=>{const teacher=accounts.find(a=>a.user_id===row.teacher_id);connections[row.student_id]=teacher?(teacher.full_name||teacher.email||'Assigned teacher'):'Assigned teacher';});
+      data.forEach(row=>{if(!connections[row.student_id])connections[row.student_id]=row;});
     } else {
-      // Don't expose or query teacher_students directly from the public client without a policy.
-      connections={};
+      connections={}; connectionHistory=[];
+      msg('table-message','Connection history could not be loaded: '+(error?.message||'Unknown error'),true);
     }
   }
   async function session(){
@@ -64,7 +91,8 @@
     if(studentId===teacherId){msg('assignment-message','A student cannot be their own teacher.',true);return;}
     const student=accounts.find(a=>a.user_id===studentId),teacher=accounts.find(a=>a.user_id===teacherId);
     const previous=connections[studentId];
-    const prompt=previous&&previous!=='Not connected'?'This student is currently connected to '+previous+'. Reassign to '+(teacher.role==='admin'?'Administrator':'teacher')+' '+(teacher.full_name||teacher.email)+'?':'Connect '+(student.full_name||student.email)+' to '+(teacher.role==='admin'?'Administrator':'teacher')+' '+(teacher.full_name||teacher.email)+'?';
+    const previousTeacher=previous?.status==='active'?(previous.teacher_name||previous.teacher_email||'the current teacher'):null;
+    const prompt=previousTeacher?'This student is currently connected to '+previousTeacher+'. Reassign to '+(teacher.role==='admin'?'Administrator':'teacher')+' '+(teacher.full_name||teacher.email)+'?':'Connect '+(student.full_name||student.email)+' to '+(teacher.role==='admin'?'Administrator':'teacher')+' '+(teacher.full_name||teacher.email)+'?';
     if(!window.confirm(prompt))return;
     const button=$('connect');button.disabled=true;button.textContent='Connecting…';
     const {data,error}=await client.rpc('admin_assign_student_to_teacher',{p_student_id:studentId,p_teacher_id:teacherId});
