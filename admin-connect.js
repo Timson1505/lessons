@@ -6,6 +6,7 @@
   const $ = id => document.getElementById(id);
   let accounts = [];
   let connections = {};
+  let connectionHistory = [];
   const msg = (id, text, error=false) => { const el=$(id); el.textContent=text||''; el.className='message'+(text?(error?' error':' success'):''); };
   function renderAccounts(){
     const term = $('search').value.trim().toLocaleLowerCase();
@@ -34,6 +35,16 @@
       body.appendChild(tr);
     });
   }
+  function renderHistory(){
+    const body=$('connection-history'); if(!body)return; body.replaceChildren();
+    if(!connectionHistory.length){body.innerHTML='<tr><td colspan="6">No connection history is available yet.</td></tr>';return;}
+    connectionHistory.forEach(row=>{
+      const tr=document.createElement('tr');
+      const values=[row.student_name||row.student_email||'Student',row.teacher_name||row.teacher_email||'Teacher',row.connection_method||'legacy',row.connected_at?new Date(row.connected_at).toLocaleString():'—',row.status||'—',row.created_by||'—'];
+      values.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td);});
+      body.appendChild(tr);
+    });
+  }
   async function load(){
     msg('assignment-message','Loading accounts…');
     const {data,error}=await client.rpc('admin_list_all_accounts');
@@ -51,14 +62,16 @@
     else msg('assignment-message','Accounts loaded. Choose a student and a teacher.');
     await loadConnections();
     renderAccounts();
+    renderHistory();
   }
   async function loadConnections(){
     const {data,error}=await client.rpc('admin_list_connection_history');
     if(!error && Array.isArray(data)){
+      connectionHistory=data;
       connections={};
-      data.forEach(row=>{connections[row.student_id]=row;});
+      data.forEach(row=>{if(!connections[row.student_id])connections[row.student_id]=row;});
     } else {
-      connections={};
+      connections={}; connectionHistory=[];
       msg('table-message','Connection history could not be loaded: '+(error?.message||'Unknown error'),true);
     }
   }
