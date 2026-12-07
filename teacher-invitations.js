@@ -11,13 +11,17 @@
   const date = value => value ? new Date(value).toLocaleString() : '—';
   let client = null;
   let loading = false;
+  let realtimeChannel = null;
   async function load() {
     if (!client || loading) return;
     loading = true;
     body.innerHTML = '<tr><td colspan="6">Loading invitations…</td></tr>';
-    const { data, error } = await client.from('teacher_invite_links')
-      .select('id,levels,status,created_at,expires_at,accepted_at')
-      .order('created_at', { ascending: false }).limit(100);
+    const [{ data, error }, { data: linkedStudents }] = await Promise.all([
+      client.from('teacher_invite_links')
+        .select('id,levels,status,created_at,expires_at,accepted_at,accepted_student_id')
+        .order('created_at', { ascending: false }).limit(100),
+      client.rpc('teacher_list_linked_students')
+    ]);
     loading = false;
     if (error) {
       body.innerHTML = '<tr><td colspan="6">Could not load invitations.</td></tr>';
@@ -30,10 +34,11 @@
       setMessage('');
       return;
     }
+    const studentNames = new Map((linkedStudents || []).map(student => [student.student_id, [student.full_name, student.email].filter(Boolean).join(' — ') || 'Connected student']));
     data.forEach(invite => {
       const row = document.createElement('tr');
       const status = invite.status === 'pending' && invite.expires_at && new Date(invite.expires_at) <= new Date() ? 'expired' : invite.status;
-      [date(invite.created_at),date(invite.expires_at),Array.isArray(invite.levels)?invite.levels.join(', '):'—',status,invite.accepted_at?'Accepted '+date(invite.accepted_at):'—'].forEach(value => {
+      [date(invite.created_at),date(invite.expires_at),Array.isArray(invite.levels)?invite.levels.join(', '):'—',status,invite.accepted_student_id?(studentNames.get(invite.accepted_student_id)||'Connected student'):'—'].forEach(value => {
         const cell=document.createElement('td'); cell.textContent=value; row.appendChild(cell);
       });
       const action=document.createElement('td');
@@ -52,9 +57,20 @@
     });
     setMessage('');
   }
-  window.addEventListener('timsons:role-ready',event=>{
+  window.addEventListener('timsons:role-ready',async event=>{
     if(event.detail?.role!=='teacher')return;
-    client=window.TimsonsSupabase; void load();
+    client=window.TimsonsSupabase;
+    void load();
+    const {data:{user}} = await client.auth.getUser();
+    if(!user)return;
+    if(realtimeChannel)await client.removeChannel(realtimeChannel);
+    realtimeChannel=client.channel('teacher-connection-updates-'+user.id)
+      .on('postgres_changes',{event:'*',schema:'public',table:'teacher_students',filter:'teacher_id=eq.'+user.id},()=>{
+        window.dispatchEvent(new Event('timsons:refresh-students'));
+        void load();
+      })
+      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'teacher_invite_links',filter:'teacher_id=eq.'+user.id},()=>void load())
+      .subscribe();
   });
   window.addEventListener('timsons:invite-created',()=>void load());
 })();
