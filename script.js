@@ -100,7 +100,7 @@ const phrases = ["clear structure", "practical English", "teacher guidance"];
       if (event.key === 'Escape') setMenuOpen(false);
     });
     window.addEventListener('resize', () => {
-      if (window.innerWidth >= 768) setMenuOpen(false);
+      if (window.innerWidth >= 1200) setMenuOpen(false);
     });
   }
 
