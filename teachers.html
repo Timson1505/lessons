@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teachers | Timson's English Lessons</title>
+  <link rel="icon" href="timson_icon.png">
+  <link rel="stylesheet" href="roles.css?v=20261210-teachers-directory">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="roles.js?v=20261128-contact-inbox1"></script>
+  <script defer src="teachers.js?v=20261210-teachers-directory"></script>
+  <style>
+    body{background:radial-gradient(ellipse at top right,#e8edff 0,transparent 40%),var(--bg)}
+    .teachers-tools{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0}
+    .teachers-tools input{flex:1 1 260px;min-height:44px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+    .teacher-summary{display:flex;align-items:center;gap:10px;padding:14px 17px;border:1px solid var(--line);border-radius:13px;background:#f7f8ff;color:var(--muted);font-size:13px}
+    .teacher-summary strong{font:800 24px Manrope,sans-serif;color:var(--brand-dark)}
+    .teacher-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .teacher-card{min-width:0;padding:19px;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:0 8px 24px rgba(31,42,68,.04)}
+    .teacher-card h3{margin:0 0 8px;font:800 17px Manrope,sans-serif;color:var(--brand-dark);overflow-wrap:anywhere}
+    .teacher-card p{margin:5px 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+    .teacher-card .teacher-date{margin-top:13px;padding-top:11px;border-top:1px solid var(--line);font-size:12px}
+    .empty-state{padding:24px;border:1px dashed var(--line);border-radius:13px;text-align:center;color:var(--muted);background:#fafbff}
+    .page-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+    @media(max-width:650px){.teacher-directory{grid-template-columns:1fr}.teachers-tools{align-items:stretch}.page-actions{width:100%}.page-actions .button{flex:1}}
+  </style>
+</head>
+<body data-required-role="admin">
+  <header class="topbar">
+    <a class="brand" href="index.html">Timson's <span>English Lessons</span></a>
+    <div class="top-actions"><span id="session-email" class="session-email"></span><button id="logout-btn" class="button button-light hidden" type="button">Log out</button></div>
+  </header>
+  <main class="page-shell">
+    <section class="welcome">
+      <div><p class="eyebrow">ADMINISTRATION</p><h1>Teachers</h1><p>View all accounts registered with the teacher role. Student and administrator accounts are excluded.</p></div>
+      <span class="role-chip">Administrator</span>
+    </section>
+    <section id="auth-panel" class="panel auth-panel">
+      <h2>Administrator sign in</h2><p class="muted">Sign in with your administrator account to view the teacher directory.</p>
+      <form id="login-form"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required><button class="button button-primary" type="submit">Sign in securely</button><p id="auth-message" class="message" role="status"></p></form>
+    </section>
+    <section id="dashboard-panel" class="hidden">
+      <nav class="cabinet-nav" aria-label="Admin navigation">
+        <a href="admin.html">Dashboard</a><a href="admin-students.html">My students</a><a class="active" href="teachers.html" aria-current="page">Teachers</a><a href="admin-connect.html">Student connection</a>
+      </nav>
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">TEACHING TEAM</p><h2>Teacher directory</h2><p class="muted">Only profiles whose role is exactly <strong>teacher</strong> are shown.</p></div><div class="page-actions"><button id="teachers-refresh" class="button button-light" type="button">Refresh list</button></div></div>
+        <div class="teachers-tools"><div class="teacher-summary"><strong id="teacher-count">—</strong><span>teacher account(s)</span></div><input id="teacher-search" type="search" placeholder="Search teachers by name, email or phone" aria-label="Search teachers"></div>
+        <p id="teachers-status" class="message" role="status" aria-live="polite">Loading teacher accounts…</p>
+        <div id="teacher-directory" class="teacher-directory"><div class="empty-state">Loading teachers…</div></div>
+      </section>
+      <p><a class="back-link" href="admin.html">← Back to Admin Dashboard</a></p>
+    </section>
+  </main>
+  <footer>© <span data-year></span> Timson's English Lessons</footer>
+</body>
+</html>
