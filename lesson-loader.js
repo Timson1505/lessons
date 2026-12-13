@@ -25,6 +25,14 @@ async function run(){
  const designSystem=doc.createElement("link");designSystem.rel="stylesheet";designSystem.href=ROOT+"design-system.css?v=20261118-cabinet-width1";doc.head.append(designSystem);
  const switcherStyles=doc.createElement("link");switcherStyles.rel="stylesheet";switcherStyles.href=ROOT+"style-switcher.css?v=20261118-cabinet-width1";doc.head.append(switcherStyles);
 
+ // Student lesson-completion UI is intentionally disabled. Remove both the legacy
+ // progress script and any completion control markup before the protected lesson is rendered.
+ doc.querySelectorAll('script[src]').forEach(script=>{
+   const src=(script.getAttribute("src")||"").split("?")[0].split("#")[0];
+   if(/(?:^|\/)student-progress\.js$/i.test(src))script.remove();
+ });
+ doc.querySelectorAll(".lesson-complete-control,[data-lesson-complete],#lesson-complete").forEach(el=>el.remove());
+
  // Restore shared site assets that were authored as lesson-relative URLs.
  // The protected viewer has a virtual lesson URL, but shared JS and the site logo live at the site root.
  doc.querySelectorAll('script[src]').forEach(script=>{
