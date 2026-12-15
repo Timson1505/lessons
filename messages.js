@@ -13,7 +13,7 @@ async function init(){
  user=session.user;const p=await db.from('profiles').select('id,name,role').eq('id',user.id).single();
  if(p.error||!p.data||!['admin','teacher','student'].includes(p.data.role)){alert('A valid teacher, student or administrator account is required.');location.href='account.html#signin';return;}
  profile=p.data;$('current-user-label').textContent=(profile.name||user.email)+' · '+profile.role;$('dashboard-link').href=dashboard(profile.role);
- $('messaging-intro').textContent=profile.role==='admin'?'Choose any registered teacher or student, send individual messages or announcements to multiple recipients, and reply to every conversation.':profile.role==='teacher'?'Message your connected students individually or as a group. You can also contact the administrator.':'Choose your assigned teacher or the administrator and send a private message.';
+ $('messaging-intro').textContent=profile.role==='admin'?'Choose any registered teacher or student, send individual messages or announcements to multiple recipients, and reply to every conversation.':profile.role==='teacher'?'Message only students actively connected to your teacher account, individually or as a group.':'Choose your assigned teacher or the administrator and send a private message.';
  $('thread-list-title').textContent=profile.role==='admin'?'All conversations':'Your conversations';
  $('logout-btn').addEventListener('click',async()=>{await db.auth.signOut();location.href='account.html#signin';});
  $('new-thread-btn').addEventListener('click',startNew);$('message-form').addEventListener('submit',send);
