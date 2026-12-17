@@ -3,7 +3,7 @@
 const URL='https://dtgspwsxwslntlayqcbe.supabase.co',KEY='sb_publishable_squK4xnTjeRDy-I88MuWeQ_V3YUd3cf';
 const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-let user,profile,conversations=[],recipients=[],recipientMap=new Map(),selectedId=null,creating=false,recipientFilter='all';
+let user,profile,conversations=[],recipients=[],recipientMap=new Map(),selectedId=null,creating=false,recipientFilter='all',selectedRecipientIds=new Set();
 const status=(s,e=false)=>{$('message-status').textContent=s||'';$('message-status').className='message-status'+(s?(e?' error':' success'):'');};
 const dashboard=r=>r==='admin'?'admin.html':r==='teacher'?'teacher.html':'student.html';
 const date=s=>{const d=new Date(s);return Number.isNaN(d.getTime())?'':d.toLocaleString();};
@@ -17,7 +17,8 @@ async function init(){
  $('thread-list-title').textContent=profile.role==='admin'?'All conversations':'Your conversations';
  $('logout-btn').addEventListener('click',async()=>{await db.auth.signOut();location.href='account.html#signin';});
  $('new-thread-btn').addEventListener('click',startNew);$('message-form').addEventListener('submit',send);
- $('select-all-recipients').addEventListener('click',selectAll);$('clear-recipients').addEventListener('click',clearRecipients);\n document.querySelectorAll('[data-recipient-filter]').forEach(b=>b.addEventListener('click',()=>{recipientFilter=b.dataset.recipientFilter;renderRecipients();}));
+ $('select-all-recipients').addEventListener('click',selectAll);$('clear-recipients').addEventListener('click',clearRecipients);
+ document.querySelectorAll('[data-recipient-filter]').forEach(b=>b.addEventListener('click',()=>{recipientFilter=b.dataset.recipientFilter;renderRecipients();}));
  await loadRecipients();await loadConversations();window.setInterval(()=>{if(!document.hidden)refresh();},9000);
 }
 async function loadRecipients(){
@@ -31,17 +32,21 @@ function renderRecipients(){
  if(!recipients.length){const p=document.createElement('p');p.className='empty-chat';p.textContent='No eligible recipients are currently available.';host.append(p);return;}
  recipients.forEach(r=>{
   const label=document.createElement('label');label.className='recipient-option';
-  const input=document.createElement('input');input.type=profile.role==='student'?'radio':'checkbox';input.name='message-recipient';input.value=r.id;input.addEventListener('change',updateCount);
+  const input=document.createElement('input');input.type=profile.role==='student'?'radio':'checkbox';input.name='message-recipient';input.value=r.id;input.checked=selectedRecipientIds.has(r.id);input.addEventListener('change',()=>{if(input.checked)selectedRecipientIds.add(r.id);else selectedRecipientIds.delete(r.id);updateCount();});
   const copy=document.createElement('span');copy.className='recipient-copy';const name=document.createElement('strong');name.textContent=r.name||r.email||'Account';
   const detail=document.createElement('small');detail.textContent=roleName(r.role)+(r.email?' · '+r.email:'');copy.append(name,detail);label.append(input,copy);host.append(label);
  });
 }
-function selectedIds(){return [...document.querySelectorAll('input[name="message-recipient"]:checked')].map(x=>x.value);}
+function selectedIds(){return [...selectedRecipientIds];}
 function updateCount(){const n=selectedIds().length;$('recipient-count').textContent=n?n+' recipient'+(n===1?'':'s')+' selected':'Choose at least one recipient';}
-function clearRecipients(){document.querySelectorAll('input[name="message-recipient"]').forEach(x=>x.checked=false);updateCount();}
+function clearRecipients(){selectedRecipientIds.clear();document.querySelectorAll('input[name="message-recipient"]').forEach(x=>x.checked=false);updateCount();}
 function selectAll(){
- const ids=recipients.filter(r=>profile.role!=='teacher'||r.role==='student').map(r=>r.id),all=ids.length&&ids.every(id=>selectedIds().includes(id));
- document.querySelectorAll('input[name="message-recipient"]').forEach(x=>{if(ids.includes(x.value))x.checked=!all;});updateCount();
+ const visible=recipients.filter(r=>profile.role!=='admin'||recipientFilter==='all'||r.role===recipientFilter);
+ const ids=visible.filter(r=>profile.role!=='teacher'||r.role==='student').map(r=>r.id);
+ const all=ids.length>0&&ids.every(id=>selectedRecipientIds.has(id));
+ ids.forEach(id=>{if(all)selectedRecipientIds.delete(id);else selectedRecipientIds.add(id);});
+ document.querySelectorAll('input[name="message-recipient"]').forEach(x=>{x.checked=selectedRecipientIds.has(x.value);});
+ updateCount();
 }
 function otherId(c){return c.user_id===user.id?c.recipient_id:c.user_id;}
 function person(c){const id=otherId(c);if(!id)return 'Administrator';const r=recipientMap.get(id);return r?(r.name||r.email)+' · '+roleName(r.role):'Conversation participant';}
