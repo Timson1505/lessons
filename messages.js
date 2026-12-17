@@ -32,7 +32,7 @@ function renderRecipients(){
  if(!recipients.length){const p=document.createElement('p');p.className='empty-chat';p.textContent='No eligible recipients are currently available.';host.append(p);return;}
  recipients.forEach(r=>{
   const label=document.createElement('label');label.className='recipient-option';
-  const input=document.createElement('input');input.type=profile.role==='student'?'radio':'checkbox';input.name='message-recipient';input.value=r.id;input.checked=selectedRecipientIds.has(r.id);input.addEventListener('change',()=>{if(input.checked)selectedRecipientIds.add(r.id);else selectedRecipientIds.delete(r.id);updateCount();});
+  const input=document.createElement('input');input.type=profile.role==='student'?'radio':'checkbox';input.name='message-recipient';input.value=r.id;input.checked=selectedRecipientIds.has(r.id);input.addEventListener('change',()=>{if(input.type==='radio')selectedRecipientIds.clear();if(input.checked)selectedRecipientIds.add(r.id);else selectedRecipientIds.delete(r.id);updateCount();});
   const copy=document.createElement('span');copy.className='recipient-copy';const name=document.createElement('strong');name.textContent=r.name||r.email||'Account';
   const detail=document.createElement('small');detail.textContent=roleName(r.role)+(r.email?' · '+r.email:'');copy.append(name,detail);label.append(input,copy);host.append(label);
  });
