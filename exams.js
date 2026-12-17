@@ -7,7 +7,8 @@ const FR_LEVELS=['French-A1','French-A2','French-B1','French-B2','French-C1','Fr
 function show(id){['auth-panel','catalog-panel','test-panel','result-panel'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function msg(id,t){$(id).textContent=t||'';}
 function safe(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
-function isFrench(){return $('language').value==='French';}\nfunction setupLevels(){const lang=$('language').value,levels=lang==='French'?FR_LEVELS:EN_LEVELS;$('level').replaceChildren(...levels.map(v=>new Option(lang==='French'?v.replace('French-',''):v,v)));$('level').value=levels[0];$('selection-heading').textContent=isFrench()?'Choisissez votre examen':'Choose your examination';$('level-description').textContent=isFrench()?'Trois versions de difficulté équivalente : grammaire, compréhension écrite, expression écrite et expression orale.':'Three equivalent versions covering Grammar, Reading, Writing and Speaking.';}
+function isFrench(){return $('language').value==='French';}
+function setupLevels(){const lang=$('language').value,levels=lang==='French'?FR_LEVELS:EN_LEVELS;$('level').replaceChildren(...levels.map(v=>new Option(lang==='French'?v.replace('French-',''):v,v)));$('level').value=levels[0];$('selection-heading').textContent=isFrench()?'Choisissez votre examen':'Choose your examination';$('level-description').textContent=isFrench()?'Trois versions de difficulté équivalente : grammaire, compréhension écrite, expression écrite et expression orale.':'Three equivalent versions covering Grammar, Reading, Writing and Speaking.';}
 async function init(){
  const {data:{session}}=await db.auth.getSession();user=session?.user||null;
  if(!user){show('auth-panel');$('logout').classList.add('hidden');return;}
@@ -76,7 +77,7 @@ function addThemeChoices(host,section,themes){
  host.append(box);
 }
 async function startExam(exam){
- selectedExam=exam;answers={grammar:{},reading:{}};
+ selectedExam=exam;answers={grammar:{},reading:{}};speakingBlob=null;mediaRecorder=null;mediaStream=null;recordingChunks=[];
  $('test-meta').textContent=exam.language+' · '+exam.level+' · VERSION '+exam.version;$('test-title').textContent=exam.title;
  const host=$('test-content');host.replaceChildren();
  const grammar=safe('section',undefined,'test-section');grammar.append(safe('h3',isFrench()?'Grammaire · 20 questions':'Grammar · 20 questions'));
@@ -94,7 +95,8 @@ async function submit(){
  if(wr.length<20||(sp.length<10&&!speakingBlob)){msg('test-message',isFrench()?'Rédigez votre texte et enregistrez votre réponse orale ou ajoutez une transcription.':'Complete the writing response and record your speaking response or add a transcript.');return;}
  if(!confirm(isFrench()?'Soumettre cet examen ? Vous ne pourrez plus modifier vos réponses.':'Submit this examination? You will not be able to change your answers.'))return;
  $('submit-test').disabled=true;msg('test-message',isFrench()?'Envoi et calcul des résultats objectifs…':'Submitting and calculating objective scores…');
- let audioPath=null;if(speakingBlob){const ext=speakingBlob.type.includes('mp4')?'mp4':speakingBlob.type.includes('ogg')?'ogg':'webm';audioPath=user.id+'/'+(crypto.randomUUID?crypto.randomUUID():Date.now())+'.'+ext;const upload=await db.storage.from('language-exam-audio').upload(audioPath,speakingBlob,{contentType:speakingBlob.type||'audio/webm',upsert:false});if(upload.error){$('submit-test').disabled=false;msg('test-message',(isFrench()?'Échec du téléversement audio : ':'Audio upload failed: ')+upload.error.message);return;}}\n const {data,error}=await db.rpc('submit_language_exam',{p_exam_id:selectedExam.id,p_answers:answers,p_writing_choice:writing,p_writing_response:wr,p_speaking_choice:speaking,p_speaking_response:sp,p_audio_path:audioPath});
+ let audioPath=null;if(speakingBlob){const ext=speakingBlob.type.includes('mp4')?'mp4':speakingBlob.type.includes('ogg')?'ogg':'webm';audioPath=user.id+'/'+(crypto.randomUUID?crypto.randomUUID():Date.now())+'.'+ext;const upload=await db.storage.from('language-exam-audio').upload(audioPath,speakingBlob,{contentType:speakingBlob.type||'audio/webm',upsert:false});if(upload.error){$('submit-test').disabled=false;msg('test-message',(isFrench()?'Échec du téléversement audio : ':'Audio upload failed: ')+upload.error.message);return;}}
+ const {data,error}=await db.rpc('submit_language_exam',{p_exam_id:selectedExam.id,p_answers:answers,p_writing_choice:writing,p_writing_response:wr,p_speaking_choice:speaking,p_speaking_response:sp,p_audio_path:audioPath});
  $('submit-test').disabled=false;
  if(error){if(audioPath)await db.storage.from('language-exam-audio').remove([audioPath]);msg('test-message',(isFrench()?'Échec de l’envoi : ':'Submission failed: ')+error.message);return;}
  $('result-summary').replaceChildren();
@@ -107,7 +109,8 @@ async function loadSubmissions(){
  const host=$('submission-list');host.replaceChildren();if(error){host.append(safe('p','Could not load submissions: '+error.message));return;}
  if(!data?.length){host.append(safe('p','No examination submissions yet.'));return;}
  for(const a of data){
-  const card=safe('article',undefined,'submission-card');card.append(safe('h3',(a.language_exams?.title||('Version '+a.version))+' · '+new Date(a.submitted_at).toLocaleString()),safe('p','Objective score: '+a.grammar_score+'/20 Grammar · '+a.reading_score+'/20 Reading'));\n  const writingTopic=a.language_exams?.content?.writingThemes?.[a.writing_choice-1]?.title,speakingTopic=a.language_exams?.content?.speakingThemes?.[a.speaking_choice-1]?.title;if(writingTopic)card.append(safe('p','Writing theme: '+writingTopic));if(speakingTopic)card.append(safe('p','Speaking theme: '+speakingTopic));
+  const card=safe('article',undefined,'submission-card');card.append(safe('h3',(a.language_exams?.title||('Version '+a.version))+' · '+new Date(a.submitted_at).toLocaleString()),safe('p','Objective score: '+a.grammar_score+'/20 Grammar · '+a.reading_score+'/20 Reading'));
+  const writingTopic=a.language_exams?.content?.writingThemes?.[a.writing_choice-1]?.title,speakingTopic=a.language_exams?.content?.speakingThemes?.[a.speaking_choice-1]?.title;if(writingTopic)card.append(safe('p','Writing theme: '+writingTopic));if(speakingTopic)card.append(safe('p','Speaking theme: '+speakingTopic));
   card.append(safe('p','Writing response: '+a.writing_response),safe('p','Speaking transcript: '+(a.speaking_response||'Audio recording submitted.')));if(a.audio_path){const signed=await db.storage.from('language-exam-audio').createSignedUrl(a.audio_path,3600);if(!signed.error){const audio=document.createElement('audio');audio.controls=true;audio.src=signed.data.signedUrl;card.append(safe('p','Speaking recording'),audio);}}
   const ws=document.createElement('input');ws.type='number';ws.min=0;ws.max=30;ws.placeholder='Writing score / 30';const ss=document.createElement('input');ss.type='number';ss.min=0;ss.max=30;ss.placeholder='Speaking score / 30';
   const wf=document.createElement('textarea');wf.placeholder='Writing feedback';const sf=document.createElement('textarea');sf.placeholder='Speaking feedback';
