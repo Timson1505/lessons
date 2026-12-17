@@ -3,7 +3,7 @@
 const URL='https://dtgspwsxwslntlayqcbe.supabase.co',KEY='sb_publishable_squK4xnTjeRDy-I88MuWeQ_V3YUd3cf';
 const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-let user,profile,conversations=[],recipients=[],recipientMap=new Map(),selectedId=null,creating=false;
+let user,profile,conversations=[],recipients=[],recipientMap=new Map(),selectedId=null,creating=false,recipientFilter='all';
 const status=(s,e=false)=>{$('message-status').textContent=s||'';$('message-status').className='message-status'+(s?(e?' error':' success'):'');};
 const dashboard=r=>r==='admin'?'admin.html':r==='teacher'?'teacher.html':'student.html';
 const date=s=>{const d=new Date(s);return Number.isNaN(d.getTime())?'':d.toLocaleString();};
@@ -17,7 +17,7 @@ async function init(){
  $('thread-list-title').textContent=profile.role==='admin'?'All conversations':'Your conversations';
  $('logout-btn').addEventListener('click',async()=>{await db.auth.signOut();location.href='account.html#signin';});
  $('new-thread-btn').addEventListener('click',startNew);$('message-form').addEventListener('submit',send);
- $('select-all-recipients').addEventListener('click',selectAll);$('clear-recipients').addEventListener('click',clearRecipients);
+ $('select-all-recipients').addEventListener('click',selectAll);$('clear-recipients').addEventListener('click',clearRecipients);\n document.querySelectorAll('[data-recipient-filter]').forEach(b=>b.addEventListener('click',()=>{recipientFilter=b.dataset.recipientFilter;renderRecipients();}));
  await loadRecipients();await loadConversations();window.setInterval(()=>{if(!document.hidden)refresh();},9000);
 }
 async function loadRecipients(){
@@ -61,7 +61,7 @@ async function loadConversations(){
 }
 function startNew(){
  selectedId=null;creating=true;$('chat-title').textContent='New message';
- $('chat-subtitle').textContent=profile.role==='student'?'Your message will be private to the administrator or your assigned teacher.':profile.role==='teacher'?'Choose one or more of your connected students, or contact the administrator.':'Choose registered teachers or students. Group messages are delivered as separate private conversations.';
+ $('chat-subtitle').textContent=profile.role==='student'?'Your message will be private to the administrator or your assigned teacher.':profile.role==='teacher'?'Choose one or more students actively connected to your teacher account.':'Choose registered teachers or students. Group messages are delivered as separate private conversations.';
  $('chat-messages').replaceChildren();const p=document.createElement('p');p.className='empty-chat';p.textContent='Write your message below.';$('chat-messages').append(p);
  $('recipient-picker').hidden=false;$('message-subject').hidden=false;$('message-subject').value='';$('message-body').value='';$('message-form').hidden=false;status('');clearRecipients();
  document.querySelectorAll('.thread-item').forEach(x=>x.classList.remove('active'));$('message-body').focus();
@@ -87,7 +87,7 @@ async function send(e){
  try{
   if(creating){
    const targets=selectedIds();if(!targets.length)throw Error('Choose at least one recipient.');
-   if(profile.role==='student'&&targets.length!==1)throw Error('Students can send one private message at a time.');
+   if(profile.role==='student'&&targets.length!==1)throw Error('Students can send one private message at a time.');\n   if(targets.some(id=>!recipientMap.has(id)))throw Error('One or more selected recipients are no longer available. Refresh and try again.');
    const subject=$('message-subject').value.trim()||'General question';
    const {data:created,error}=await db.from('message_conversations').insert(targets.map(recipient_id=>({user_id:user.id,recipient_id,subject}))).select('id,recipient_id,user_id,subject,created_at,updated_at');
    if(error)throw error;
