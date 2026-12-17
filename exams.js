@@ -16,6 +16,7 @@ async function init(){
  if(error||!p){show('auth-panel');msg('catalog-status','Your account profile could not be loaded.');return;}
  profile=p;$('user-label').textContent=p.name||user.email;$('logout').classList.remove('hidden');
  $('catalog-panel').classList.remove('hidden');show('catalog-panel');setupLevels();await loadCatalog();
+ if(p.role==='student'){ $('history-panel').classList.remove('hidden');await loadHistory(); }
  if(['teacher','admin'].includes(p.role)){ $('teacher-panel').classList.remove('hidden');await loadSubmissions(); }
  if(p.role==='admin')$('admin-panel').classList.remove('hidden');
 }
@@ -91,6 +92,7 @@ function updateProgress(){let total=0,answered=0;['grammar','reading'].forEach(s
 function choice(section){return Number(document.querySelector('input[name="'+section+'-choice"]:checked')?.value||0);}
 async function submit(){
  const writing=choice('writing'),speaking=choice('speaking'),wr=$('writing-response').value.trim(),sp=$('speaking-response').value.trim();
+ const missingGrammar=selectedExam.content.grammar.some(q=>answers.grammar[q.id]===undefined),missingReading=selectedExam.content.reading.questions.some(q=>answers.reading[q.id]===undefined);if(missingGrammar||missingReading){msg('test-message',isFrench()?'Répondez à toutes les questions de grammaire et de compréhension.':'Answer all Grammar and Reading questions before submitting.');return;}
  if(!writing||!speaking){msg('test-message',isFrench()?'Choisissez un sujet d’expression écrite et un sujet d’expression orale.':'Choose one writing theme and one speaking theme.');return;}
  if(wr.length<20||(sp.length<10&&!speakingBlob)){msg('test-message',isFrench()?'Rédigez votre texte et enregistrez votre réponse orale ou ajoutez une transcription.':'Complete the writing response and record your speaking response or add a transcript.');return;}
  if(!confirm(isFrench()?'Soumettre cet examen ? Vous ne pourrez plus modifier vos réponses.':'Submit this examination? You will not be able to change your answers.'))return;
@@ -103,6 +105,27 @@ async function submit(){
  const metrics=safe('div',undefined,'result-metrics');
  [[isFrench()?'Grammaire':'Grammar',data.grammar_score+'/20'],[isFrench()?'Compréhension':'Reading',data.reading_score+'/20'],[isFrench()?'Écriture':'Writing',isFrench()?'En attente /30':'Pending /30'],[isFrench()?'Expression orale':'Speaking',isFrench()?'En attente /30':'Pending /30']].forEach(([label,value])=>{const card=safe('div',undefined,'result-metric');card.append(safe('span',label),safe('strong',String(value)));metrics.append(card);});
  $('result-summary').append(metrics);$('result-panel').querySelector('h2').textContent=isFrench()?'Vos résultats objectifs':'Your objective results';$('result-panel').querySelector('p:not(.eyebrow)').textContent=isFrench()?'Les sections d’expression écrite et orale seront évaluées par votre professeur.':'Writing and Speaking remain pending until your teacher reviews them.';show('result-panel');
+}
+async function loadHistory(){
+ const {data,error}=await db.from('language_exam_attempts')
+  .select('id,version,grammar_score,reading_score,writing_score,speaking_score,status,submitted_at,language_exams(title,language,level),language_exam_assessments(writing_feedback,speaking_feedback)')
+  .eq('student_id',user.id).order('submitted_at',{ascending:false}).limit(100);
+ const host=$('exam-history-list');host.replaceChildren();
+ if(error){host.append(safe('p','Could not load examination history: '+error.message));return;}
+ if(!data?.length){host.append(safe('p',isFrench()?'Aucun examen soumis pour le moment.':'No examinations submitted yet.'));return;}
+ data.forEach(a=>{
+  const item=safe('article',undefined,'history-item'),exam=a.language_exams||{};
+  const date=new Date(a.submitted_at).toLocaleDateString();
+  item.append(safe('strong',(exam.title||('Version '+a.version))+' · '+date));
+  const objective=Number(a.grammar_score||0)+Number(a.reading_score||0);
+  const total=a.status==='assessed'?objective+Number(a.writing_score||0)+Number(a.speaking_score||0):objective;
+  item.append(safe('p',isFrench()?'Grammaire : '+a.grammar_score+'/20 · Compréhension : '+a.reading_score+'/20':'Grammar: '+a.grammar_score+'/20 · Reading: '+a.reading_score+'/20'));
+  item.append(safe('p',a.status==='assessed'?(isFrench()?'Résultat final : ':'Final score: ')+total+'/100':(isFrench()?'Résultat provisoire : ':'Provisional score: ')+objective+'/40 · '+(isFrench()?'Écriture et oral en attente':'Writing and Speaking pending')));
+  const assessment=Array.isArray(a.language_exam_assessments)?a.language_exam_assessments[0]:a.language_exam_assessments;
+  if(assessment?.writing_feedback)item.append(safe('p',(isFrench()?'Retour sur l’écriture : ':'Writing feedback: ')+assessment.writing_feedback));
+  if(assessment?.speaking_feedback)item.append(safe('p',(isFrench()?'Retour sur l’oral : ':'Speaking feedback: ')+assessment.speaking_feedback));
+  host.append(item);
+ });
 }
 async function loadSubmissions(){
  const {data,error}=await db.from('language_exam_attempts').select('id,student_id,exam_id,version,grammar_score,reading_score,writing_response,speaking_response,writing_choice,speaking_choice,audio_path,submitted_at,status,language_exams(title,language,level,content)').in('status',['awaiting_assessment','assessed']).order('submitted_at',{ascending:false}).limit(100);
@@ -128,7 +151,7 @@ async function saveExam(){
 }
 $('language').addEventListener('change',()=>{setupLevels();loadCatalog();});$('level').addEventListener('change',loadCatalog);
 $('back-to-versions').addEventListener('click',()=>{if(confirm('Leave this examination? Unsaved answers will be lost.'))show('catalog-panel');});
-$('submit-test').addEventListener('click',submit);$('result-back').addEventListener('click',()=>{show('catalog-panel');loadCatalog();});
+$('submit-test').addEventListener('click',submit);$('result-back').addEventListener('click',()=>{show('catalog-panel');loadCatalog();if(profile?.role==='student')loadHistory();});
 $('refresh-submissions').addEventListener('click',loadSubmissions);$('save-exam').addEventListener('click',saveExam);
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();location.href='account.html#signin';});
 init();
