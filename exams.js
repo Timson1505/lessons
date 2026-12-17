@@ -18,7 +18,7 @@ async function init(){
  $('catalog-panel').classList.remove('hidden');show('catalog-panel');setupLevels();await loadCatalog();
  if(p.role==='student'){ $('history-panel').classList.remove('hidden');await loadHistory(); }
  if(['teacher','admin'].includes(p.role)){ $('teacher-panel').classList.remove('hidden');await loadSubmissions(); }
- if(p.role==='admin')$('admin-panel').classList.remove('hidden');
+ if(p.role==='admin'){ $('admin-panel').classList.remove('hidden');await loadAdminExams(); }
 }
 async function loadCatalog(){
  msg('catalog-status','Loading available examinations…');
@@ -141,18 +141,46 @@ async function loadSubmissions(){
   card.append(ws,ss,wf,sf,save);host.append(card);
  }
 }
+async function loadAdminExams(){
+ const host=$('admin-exam-list');host.replaceChildren();
+ const {data,error}=await db.rpc('admin_list_language_exams');
+ if(error){host.append(safe('p','Could not load exam inventory: '+error.message));return;}
+ if(!data?.length){host.append(safe('p','No examination versions have been imported yet.'));return;}
+ data.forEach(exam=>{
+  const row=safe('article',undefined,'admin-exam-row'),meta=safe('div');
+  meta.append(safe('strong',exam.language+' · '+exam.level+' · Version '+exam.version));
+  meta.append(safe('small',exam.title+' · '+exam.grammar_count+'/20 grammar · '+exam.reading_count+'/10 reading · '+exam.writing_count+'/5 writing · '+exam.speaking_count+'/5 speaking'));
+  meta.append(safe('span',exam.status,'exam-status'));
+  const actions=safe('div',undefined,'admin-exam-actions'),edit=safe('button','Edit content','button button-light'),toggle=safe('button',exam.status==='published'?'Unpublish':'Publish','button button-primary');
+  edit.type='button';toggle.type='button';
+  edit.addEventListener('click',async()=>{
+   const {data:full,error:e}=await db.rpc('admin_get_language_exam_editor',{p_exam_id:exam.id});
+   if(e){msg('admin-status','Could not open exam: '+e.message);return;}
+   $('admin-language').value=full.language;$('admin-level').value=full.level;$('admin-version').value=full.version;$('admin-title').value=full.title;
+   $('admin-content').value=JSON.stringify(full.content,null,2);$('admin-keys').value=JSON.stringify(full.keys,null,2);$('admin-publish').checked=full.status==='published';
+   $('admin-status').textContent='Loaded '+full.title+' for editing.';$('admin-content').focus();
+  });
+  toggle.addEventListener('click',async()=>{
+   const next=exam.status==='published'?'draft':'published';
+   const {error:e}=await db.rpc('admin_set_language_exam_status',{p_exam_id:exam.id,p_status:next});
+   if(e){msg('admin-status','Status update failed: '+e.message);return;}
+   msg('admin-status','Examination status changed to '+next+'.');await loadAdminExams();await loadCatalog();
+  });
+  actions.append(edit,toggle);row.append(meta,actions);host.append(row);
+ });
+}
 async function saveExam(){
  if(profile?.role!=='admin'){msg('admin-status','Administrator access required.');return;}
  try{
   const content=JSON.parse($('admin-content').value),keys=JSON.parse($('admin-keys').value);
   const {data,error}=await db.rpc('admin_upsert_language_exam',{p_language:$('admin-language').value,p_level:$('admin-level').value.trim(),p_version:$('admin-version').value,p_title:$('admin-title').value.trim(),p_content:content,p_keys:keys,p_publish:$('admin-publish').checked});
-  msg('admin-status',error?'Save failed: '+error.message:'Saved examination '+data+'.');if(!error)await loadCatalog();
+  msg('admin-status',error?'Save failed: '+error.message:'Saved examination '+data+'.');if(!error){await loadCatalog();await loadAdminExams();}
  }catch(e){msg('admin-status','Invalid JSON: '+e.message);}
 }
 $('language').addEventListener('change',()=>{setupLevels();loadCatalog();});$('level').addEventListener('change',loadCatalog);
 $('back-to-versions').addEventListener('click',()=>{if(confirm('Leave this examination? Unsaved answers will be lost.'))show('catalog-panel');});
 $('submit-test').addEventListener('click',submit);$('result-back').addEventListener('click',()=>{show('catalog-panel');loadCatalog();if(profile?.role==='student')loadHistory();});
-$('refresh-submissions').addEventListener('click',loadSubmissions);$('save-exam').addEventListener('click',saveExam);
+$('refresh-submissions').addEventListener('click',loadSubmissions);$('refresh-exams').addEventListener('click',loadAdminExams);$('save-exam').addEventListener('click',saveExam);
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();location.href='account.html#signin';});
 init();
 })();
