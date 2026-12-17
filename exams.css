@@ -20,3 +20,5 @@ body{background:radial-gradient(ellipse at top right,#e8edff 0,transparent 42%),
 .submission-card{padding:16px;border:1px solid var(--exam-line);border-radius:12px;margin:12px 0}.submission-card textarea,.submission-card input{width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:8px;margin:6px 0 12px}
 .exam-footer{display:flex;gap:18px;flex-wrap:wrap;padding:10px 2px}.exam-footer a{color:var(--exam-brand);font-weight:650}
 @media(max-width:700px){.exam-hero{align-items:flex-start;flex-direction:column}.version-grid{grid-template-columns:1fr}.options{grid-template-columns:1fr}.exam-filters,.admin-import-grid{grid-template-columns:1fr}.test-toolbar{align-items:flex-start;flex-direction:column}.result-metrics{grid-template-columns:1fr}.exam-shell{width:min(100% - 20px,1120px);margin-top:12px}}
+
+.recording-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;padding:14px;border:1px dashed #c7cdec;border-radius:12px;background:#f8f9ff}.recording-controls .status{margin:0}.history-item{padding:14px 0;border-bottom:1px solid var(--exam-line)}.history-item:last-child{border:0}.history-item strong{color:var(--exam-brand)}
