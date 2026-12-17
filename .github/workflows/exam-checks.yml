@@ -1,0 +1,22 @@
+name: Validate examination centre
+
+on:
+  push:
+    branches:
+      - feat/english-french-examination-system
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check exams.js
+      - name: Check patch whitespace
+        run: git diff --check origin/main...HEAD
