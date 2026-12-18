@@ -183,7 +183,7 @@ async function run(){
  themeScript.src=ROOT+"theme-controller.js?v=20261118-cabinet-width1";
  doc.body.append(themeScript);
  const musicLauncherScript=doc.createElement("script");
- musicLauncherScript.src=ROOT+"music-launcher.js?v=20261219-persistent1";
+ musicLauncherScript.src=ROOT+"music-launcher.js?v=20261219-iconprofile2";
  musicLauncherScript.async=false;
  doc.body.append(musicLauncherScript);
  const communityScript=doc.createElement("script");
