@@ -24,6 +24,8 @@ jobs:
           test -f style-switcher.css
           test -f lesson-loader.js
           test -f theme-controller.js
+          test -f test-results.js
+          grep -q 'test-results.js?v=20261218-autosave1' lesson-loader.js
           test -f color-1.css
           test -f color-2.css
           test -f color-3.css
@@ -52,10 +54,12 @@ jobs:
           )
           if len(shells) != 71:
               raise SystemExit(f"Expected 71 protected lesson shells; found {len(shells)}")
+          test_version = "20261218-test-autosave2"
           for path in shells:
               html = path.read_text(encoding="utf-8")
-              if f"lesson-loader.js?v={version}" not in html:
-                  raise SystemExit(f"Stale lesson-loader URL in {path}")
+              expected = test_version if "/test/" in path.as_posix().lower() else version
+              if f"lesson-loader.js?v={expected}" not in html:
+                  raise SystemExit(f"Stale lesson-loader URL in {path}; expected {expected}")
           french_levels = {level: r'"number":\d+,"title":' for level in ("a1", "a2", "b1", "b2", "c1", "c2")}
           for level, pattern in french_levels.items():
               source = Path(f"subjects/french/course-{level}.js").read_text(encoding="utf-8")
