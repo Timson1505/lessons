@@ -13,7 +13,7 @@
 		<link rel="apple-touch-icon" href="./timson_icon.png">
 		<meta property="og:image" content="./timson_icon.png">
         <link href="style-switcher.css?v=20261114-deployfix1" rel="stylesheet" type="text/css">
-        <link href="design-system.css?v=20261118-cabinet-width1" rel="stylesheet" type="text/css">
+        <link href="design-system.css?v=20261118-cabinet-width1" rel="stylesheet" type="text/css">\n        <link href="community.css?v=20261219-social1" rel="stylesheet" type="text/css">
         <!--======== Style Switcher =======-->
         <link href="color-1.css?v=20261114-deployfix1" rel="stylesheet" type="text/css" class="alternate-style" title="color-1" disabled>
         <link href="color-2.css?v=20261114-deployfix1" rel="stylesheet" type="text/css" class="alternate-style" title="color-2" >
@@ -196,16 +196,44 @@
                 </div>
             </section>
 
-<section class="school-showcase section" id="school"><div class="container"><div class="school-hero-grid">
-<div class="school-hero-copy"><span class="school-eyebrow">TIMSON'S ENGLISH LESSONS</span><h1>English that moves you <span>from learning to real communication.</span></h1>
-<p class="school-lead">Build a strong foundation in English through structured lessons, practical exercises and teacher guidance. Learn vocabulary and grammar, then use them in reading, listening, writing and speaking.</p>
-<p class="school-timeline"><i class="fas fa-calendar-check"></i> <strong>Your first milestone:</strong> follow a focused 8–12 week study plan, then review your progress with your teacher. Your pace depends on your starting level, lesson frequency and independent practice.</p>
-<div class="school-hero-actions"><a class="btn school-primary-cta" href="mailto:timson1505@gmail.com?subject=Free%20English%20trial%20lesson">Book a free demo lesson <i class="fas fa-arrow-right"></i></a><a class="btn school-secondary-cta" href="#school-method">Explore our method</a></div><p class="school-small-note">No payment details required to request a demonstration lesson.</p></div>
-<div class="school-hero-visual"><div class="school-visual-main"><i class="fas fa-comments"></i><span>Learn it.</span><strong>Use it.</strong><small>Repeat. Improve. Communicate.</small></div><div class="school-visual-chip chip-one"><i class="fas fa-book-open"></i> Structured lessons</div><div class="school-visual-chip chip-two"><i class="fas fa-chart-line"></i> Visible progress</div></div></div>
-<div class="school-audience-strip"><a href="#about"><i class="fas fa-chalkboard-teacher"></i><span><strong>For Teachers</strong><small>Use structured lesson materials</small></span><i class="fas fa-arrow-right"></i></a></div></div></section>
-<section class="school-demo section" id="school-demo"><div class="container school-demo-layout"><div><span class="school-eyebrow">TRY A MINI LESSON</span><h2>See how interactive practice works.</h2><p>Read the sentence, choose the correct form and check your answer. This short sample demonstrates the practice-first approach used in lessons.</p><a href="#project" class="school-text-link">Browse the lesson library <i class="fas fa-arrow-right"></i></a></div>
-<div class="school-demo-card"><div class="school-demo-top"><span>GRAMMAR · PRESENT SIMPLE</span><span class="school-demo-step">SAMPLE 01</span></div><h3>Choose the correct answer</h3><p class="school-demo-question">She <strong>_____</strong> English every evening.</p><div class="school-demo-options" role="group" aria-label="Choose the correct answer"><button type="button" class="school-answer-option" data-answer="study">study</button><button type="button" class="school-answer-option" data-answer="studies">studies</button><button type="button" class="school-answer-option" data-answer="studying">studying</button></div><button type="button" class="btn school-check-answer" id="school-check-answer">Check my answer</button><p class="school-demo-feedback" id="school-demo-feedback" aria-live="polite">Select an answer to receive instant feedback.</p></div></div></section>
-<section class="school-team section" id="school-team"><div class="container"><div class="section-title padd-15"><h2>Meet the teaching team</h2></div><p class="school-section-intro">Our teachers help students work towards clear learning goals and receive guidance along the way.</p><div class="school-team-card"><div class="school-team-photo-placeholder"><i class="fas fa-user-tie"></i><span>Teacher portrait</span></div><div><span class="school-eyebrow">YOUR TEACHER</span><h3>Learn with personal guidance</h3><p>Share your current level and learning goals. We will help identify a suitable starting point and explain how teacher-guided lessons work.</p><a class="school-text-link" href="mailto:timson1505@gmail.com?subject=Meet%20the%20teaching%20team">Ask about our teachers <i class="fas fa-arrow-right"></i></a></div></div><p class="school-integrity-note"><i class="fas fa-info-circle"></i> Genuine teacher portraits and individual biographies will be published here once the teaching team supplies approved photos and profile details. We do not use stock images as staff portraits.</p></div></section>
+
+<section class="community-section section" id="community">
+  <div class="container community-container">
+    <header class="community-heading">
+      <div>
+        <span class="school-eyebrow">TIMSON'S LEARNING COMMUNITY</span>
+        <h2>Community Feed</h2>
+        <p>Share ideas, photographs and experiences with teachers and learners.</p>
+      </div>
+    </header>
+    <div class="community-feed-scroll" id="community-feed-scroll" aria-label="Scrollable community feed">
+      <div class="community-auth-notice" id="community-auth-notice" hidden>Sign in or create an account to publish posts, upload photographs, like and comment.</div>
+      <form class="community-composer" id="community-post-form" hidden>
+        <div class="community-composer-top">
+          <textarea id="community-post-text" maxlength="5000" placeholder="What's on your mind? Share your ideas with the Timson's community..." aria-label="Write a community post"></textarea>
+        </div>
+        <div class="community-composer-actions">
+          <label class="community-photo-pick">
+            <i class="fas fa-image" aria-hidden="true"></i> Add photographs
+            <input id="community-photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          </label>
+          <button class="community-publish-button" id="community-publish-button" type="submit">Publish</button>
+        </div>
+        <div class="community-photo-preview" id="community-photo-preview"></div>
+        <p class="community-message" id="community-post-message" aria-live="polite"></p>
+      </form>
+      <div class="community-admin-tools">
+        <button class="community-reports-toggle" id="community-reports-toggle" type="button" hidden> <i class="fas fa-flag" aria-hidden="true"></i> Community reports</button>
+        <div class="community-reports-panel" id="community-reports-panel" hidden>
+          <h3>Reported content</h3>
+          <div id="community-reports-list"></div>
+        </div>
+      </div>
+      <div id="community-post-list" aria-live="polite"></div>
+      <button class="community-load-more" id="community-load-more" type="button" hidden>Load more posts</button>
+    </div>
+  </div>
+</section>
 <!--====== About Section =======-->
             <section class="about section teacher-plans-section" id="about">
                 <div class="container">
@@ -603,7 +631,49 @@
 
         
       </div>
-      <!--======= Style Switcher Start ========-->
+
+      <section class="community-music-panel" id="community-music-panel" role="dialog" aria-label="Timson's music playlist" hidden>
+        <header class="community-music-header">
+          <h3><i class="fas fa-headphones" aria-hidden="true"></i> Timson's Playlist</h3>
+          <button class="community-icon-button" id="community-music-close" type="button" aria-label="Close playlist"><i class="fas fa-times" aria-hidden="true"></i></button>
+        </header>
+        <div class="community-music-admin" id="community-music-admin" hidden>
+          <form id="community-music-upload-form">
+            <strong>Admin · Add a track</strong>
+            <input id="community-music-upload-title" type="text" maxlength="160" placeholder="Track title" required>
+            <input id="community-music-upload-artist" type="text" maxlength="160" placeholder="Artist / composer">
+            <label>MP3 audio <input id="community-music-upload-audio" type="file" accept="audio/mpeg,.mp3" required></label>
+            <label>Cover image (optional) <input id="community-music-upload-cover" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <button class="community-small-button" type="submit">Upload and publish</button>
+            <p class="community-message" id="community-music-upload-message" aria-live="polite"></p>
+          </form>
+        </div>
+        <div class="community-music-list" id="community-music-list"></div>
+        <div class="community-music-player">
+          <img class="community-music-cover" id="community-music-cover" src="timson_icon.png" alt="Track cover">
+          <div class="community-music-track-meta">
+            <strong id="community-music-title">Choose a track</strong>
+            <small id="community-music-artist">Timson's playlist</small>
+          </div>
+          <div class="community-music-controls">
+            <button id="community-music-prev" type="button" aria-label="Previous track"><i class="fas fa-backward"></i></button>
+            <button id="community-music-play" type="button" aria-label="Play music"><i class="fas fa-play"></i></button>
+            <button id="community-music-next" type="button" aria-label="Next track"><i class="fas fa-forward"></i></button>
+          </div>
+          <div class="community-music-progress-row">
+            <span id="community-music-current">0:00</span>
+            <input id="community-music-progress" type="range" min="0" max="100" value="0" aria-label="Music progress">
+            <span id="community-music-duration">0:00</span>
+          </div>
+          <div class="community-music-volume-row">
+            <i class="fas fa-volume-up" aria-hidden="true"></i>
+            <label for="community-music-volume">Volume</label>
+            <input id="community-music-volume" type="range" min="0" max="1" step="0.05" value="0.8">
+          </div>
+          <audio id="community-audio" preload="none"></audio>
+        </div>
+      </section>
+\n      <!--======= Style Switcher Start ========-->
       <div class="style-switcher">
         <div class="style-switcher-toggler s-icon">
             <i class="fas fa-cog fa-spin"></i>
@@ -628,6 +698,6 @@
       <script src="lesson-access.js?v=20261218-admin-full-access1"></script>
       <script src="script.js?v=20261210-responsive-nav1"></script>
       <script src="theme-controller.js?v=20261114-sidebar-parity1"></script>
-      <script src="school-showcase.js?v=20261108"></script>
+      <script src="community.js?v=20261219-social1"></script>
     </body>
 </html>
