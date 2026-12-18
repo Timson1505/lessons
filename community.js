@@ -318,7 +318,7 @@
       if (postId) await client.from("community_posts").delete().eq("id", postId);
       setMessage(postMessage, error.message || "The post could not be published. Please try again.", true);
     } finally {
-      if (submit) { submit.disabled = false; submit.textContent = "Publish"; }
+      if (submit) { submit.disabled = false; submit.textContent = "Share"; }
     }
   });
 
