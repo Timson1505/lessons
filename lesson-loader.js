@@ -22,6 +22,13 @@ async function run(){
  const {data,error}=await db.rpc("get_lesson_content",{p_lesson_path:path});
  if(error||!Array.isArray(data)||!data.length||!data[0].body_html){message("Нет доступа к этому уроку","Материал не опубликован или не входит в ваш доступ. Обратитесь к своему учителю.");return;}
  const doc=new DOMParser().parseFromString(data[0].body_html,"text/html"),base=doc.createElement("base");base.href=location.origin+ROOT+dir+"/";doc.head.prepend(base);
+ // The rendered protected document is rebuilt from database HTML, so load Supabase again
+ // inside that document before exercise-checker.js and test-results.js execute.
+ if(!doc.querySelector('script[src*="supabase-js"]')){
+   const supabaseScript=doc.createElement("script");
+   supabaseScript.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+   doc.head.append(supabaseScript);
+ }
  const designSystem=doc.createElement("link");designSystem.rel="stylesheet";designSystem.href=ROOT+"design-system.css?v=20261118-cabinet-width1";doc.head.append(designSystem);
  const switcherStyles=doc.createElement("link");switcherStyles.rel="stylesheet";switcherStyles.href=ROOT+"style-switcher.css?v=20261118-cabinet-width1";doc.head.append(switcherStyles);
 
