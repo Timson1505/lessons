@@ -5,6 +5,7 @@ on:
     branches:
       - feat/timsons-social-community
       - fix/community-initialization-guard
+      - feat/social-playlist-lessons
   pull_request:
     branches:
       - main
