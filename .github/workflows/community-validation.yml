@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/timsons-social-community
+      - fix/community-initialization-guard
   pull_request:
     branches:
       - main
