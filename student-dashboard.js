@@ -18,7 +18,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('student-save-profile')?.addEventListener('click',async()=>{
       const name=input.value.trim();if(!name){msg(message,'Please enter your name.',true);return;}
       const {error}=await client.from('profiles').update({name,phone:phone?.value.trim()||null}).eq('id',user.id);
-      if(error){msg(message,error.message,true);return;}const identityName=document.getElementById('account-identity-name');if(identityName)identityName.textContent=name;msg(message,'Profile information saved.');
+      if(error){msg(message,error.message,true);return;}
+      const {error:communityError}=await client.from('community_profiles').update({display_name:name}).eq('user_id',user.id);
+      if(communityError){msg(message,'Your account name was saved, but the community profile could not be synchronized: '+communityError.message,true);return;}
+      const identityName=document.getElementById('account-identity-name');if(identityName)identityName.textContent=name;msg(message,'Profile information saved and updated in the community.');
       const title=document.querySelector('.welcome h1');if(title)title.textContent='Welcome, '+name;
     });
     document.getElementById('student-avatar-input')?.addEventListener('change',async e=>{
@@ -28,7 +31,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const {error}=await client.storage.from('profile-photos').upload(path,file,{upsert:true,contentType:file.type});
       if(error){msg(message,error.message,true);return;}const {data}=client.storage.from('profile-photos').getPublicUrl(path);
       const {error:updateError}=await client.auth.updateUser({data:{avatar_url:data.publicUrl}});
-      if(updateError){msg(message,updateError.message,true);return;}avatar.src=data.publicUrl;const identityPhoto=document.getElementById('account-identity-photo');if(identityPhoto)identityPhoto.src=data.publicUrl;msg(message,'Profile photo updated.');
+      if(updateError){msg(message,updateError.message,true);return;}
+      const {error:communityError}=await client.from('community_profiles').update({avatar_url:data.publicUrl}).eq('user_id',user.id);
+      if(communityError){msg(message,'Photo uploaded, but the community profile could not be synchronized: '+communityError.message,true);return;}
+      user.user_metadata.avatar_url=data.publicUrl;avatar.src=data.publicUrl;const identityPhoto=document.getElementById('account-identity-photo');if(identityPhoto)identityPhoto.src=data.publicUrl;msg(message,'Profile picture updated. It will appear beside your posts and comments.');
     });
     document.getElementById('student-remove-avatar')?.addEventListener('click',async()=>{
       const url=user.user_metadata?.avatar_url;if(!url){avatar.src=defaultPhoto;msg(message,'No profile photo to remove.');return;}
@@ -36,7 +42,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const marker='/storage/v1/object/public/profile-photos/',idx=url.indexOf(marker);
       if(idx>=0)await client.storage.from('profile-photos').remove([url.slice(idx+marker.length).split('?')[0]]);
       const {error}=await client.auth.updateUser({data:{avatar_url:null}});
-      if(error){msg(message,error.message,true);return;}user.user_metadata.avatar_url=null;avatar.src=defaultPhoto;const identityPhoto=document.getElementById('account-identity-photo');if(identityPhoto)identityPhoto.src='https://placehold.co/80x80?text=User';msg(message,'Profile photo removed.');
+      if(error){msg(message,error.message,true);return;}
+      const {error:communityError}=await client.from('community_profiles').update({avatar_url:null}).eq('user_id',user.id);
+      if(communityError){msg(message,'Photo removed from account, but community profile synchronization failed: '+communityError.message,true);return;}
+      user.user_metadata.avatar_url=null;avatar.src=defaultPhoto;const identityPhoto=document.getElementById('account-identity-photo');if(identityPhoto)identityPhoto.src='https://placehold.co/80x80?text=User';msg(message,'Profile picture removed from your posts and comments.');
     });
   }
   function setupStudentInvite(){
