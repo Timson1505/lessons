@@ -3,7 +3,8 @@
   const SUPABASE_URL = "https://dtgspwsxwslntlayqcbe.supabase.co";
   const SUPABASE_KEY = "sb_publishable_squK4xnTjeRDy-I88MuWeQ_V3YUd3cf";
   const ROOT = "/lessons/";
-  const path = decodeURIComponent(location.pathname).replace(/^\/lessons\//, "").replace(/^\/+/, "");
+  let path = decodeURIComponent(location.pathname).replace(/^\/lessons\//, "").replace(/^\/+/, "");
+  if (/\/test\/?$/i.test(path)) path = path.replace(/\/$/, "") + "/index.html";
   if (!/\/test\/index\.html$/i.test(path)) return;
 
   const css = document.createElement("style");
