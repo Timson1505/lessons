@@ -24,18 +24,15 @@ function openPlayer(){
  catch(_){try{popup.location.href=PLAYER_URL;}catch(__){}}
 }
 function createIcon(){
- const switcher=document.querySelector(".style-switcher");
- let button=document.getElementById("community-playlist-toggle");
- if(!button){
-  button=document.createElement("button");button.type="button";button.id="community-playlist-toggle";button.className="music-playlist-icon s-icon";button.title="Open music playlist";button.setAttribute("aria-label","Open music playlist");button.innerHTML='<i class="fas fa-music" aria-hidden="true"></i>';
-  if(switcher){const day=switcher.querySelector(".day-night");if(day)day.insertAdjacentElement("afterend",button);else switcher.prepend(button);}
-  else{button.className="music-launcher-fallback";document.body.append(button);}
- }
- // Remove the former separate Playlist and Upload buttons wherever legacy markup remains.
+ // Replace any previous Playlist/Upload controls with the single music icon.
+ document.getElementById("community-playlist-toggle")?.remove();
  document.getElementById("community-upload-toggle")?.remove();
  document.querySelectorAll(".playlist-toggle,.playlist-upload-toggle,.music-launcher-fixed").forEach(node=>node.remove());
- // The old in-page player belongs to the previous design; the persistent popup is now the sole player.
  const oldPanel=document.getElementById("community-music-panel");if(oldPanel)oldPanel.hidden=true;
+ const switcher=document.querySelector(".style-switcher");
+ const button=document.createElement("button");button.type="button";button.id="community-playlist-toggle";button.className="music-playlist-icon s-icon";button.title="Open music playlist";button.setAttribute("aria-label","Open music playlist");button.innerHTML='<i class="fas fa-music" aria-hidden="true"></i>';
+ if(switcher){const day=switcher.querySelector(".day-night");if(day)day.insertAdjacentElement("afterend",button);else switcher.prepend(button);}
+ else{button.className="music-launcher-fallback";document.body.append(button);}
  button.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();if(signedIn)openPlayer();else window.location.href=ROOT+"account.html#signin";},true);
 }
 async function updateAccess(){
