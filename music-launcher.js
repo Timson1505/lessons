@@ -45,5 +45,6 @@ async function updateAccess(){
 }
 function init(){createButtons();updateAccess();}
 window.TimsonsMusicLauncher={open:openPlayer,refresh:updateAccess};
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+function boot(){if(window.supabase?.createClient){init();return;}const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";script.onload=init;script.onerror=()=>{createButtons();};document.head.append(script);}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 })();
