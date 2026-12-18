@@ -51,7 +51,8 @@ section.innerHTML=`<h2><i class="fas fa-music" aria-hidden="true"></i> Music lib
 <strong>Edit selected track</strong>
 <label>Track title<input id="profile-music-edit-title" type="text" maxlength="160" required></label>
 <label>Artist / composer<input id="profile-music-edit-artist" type="text" maxlength="160"></label>
-<label>Track description<textarea id="profile-music-edit-description" maxlength="2000" rows="3"></textarea></label>\n<label>Replace cover image (optional)<input id="profile-music-edit-cover" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<label>Track description<textarea id="profile-music-edit-description" maxlength="2000" rows="3"></textarea></label>
+<label>Replace cover image (optional)<input id="profile-music-edit-cover" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <p class="music-admin-note">The audio file will not be re-uploaded. Only track information and the optional cover image will be updated.</p>
 <div class="music-admin-form-actions"><button type="button" class="secondary" id="profile-music-edit-cancel">Cancel</button><button type="submit" id="profile-music-edit-save">Save changes</button></div>
 </form>
