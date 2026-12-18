@@ -31,6 +31,8 @@ jobs:
           node --check lesson-loader.js
           node --check script.js
           node --check nav-auth.js
+          node --check music-player.js
+          node --check music-launcher.js
       - name: Validate homepage integration
         run: |
           node <<'NODE'
@@ -44,7 +46,9 @@ jobs:
             'id="community-music-panel"',
             'id="community-rules"',
             'id="community-members-list"',
-            'community.js?v='
+            'community.js?v=',
+            'music-launcher.js?v=',
+            'id="community-upload-toggle"'
           ];
           for (const token of required) {
             if (!html.includes(token)) throw new Error('Missing homepage integration: ' + token);
