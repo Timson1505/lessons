@@ -8,6 +8,7 @@ on:
       - feat/social-playlist-lessons
       - feat/community-moderation-rules
       - feat/community-profile-playlist-polish
+      - feat/cabinet-community-posting
   pull_request:
     branches:
       - main
@@ -25,6 +26,8 @@ jobs:
       - name: Validate JavaScript syntax
         run: |
           node --check community.js
+          node --check roles.js
+          node --check student-dashboard.js
           node --check lesson-loader.js
           node --check script.js
           node --check nav-auth.js
