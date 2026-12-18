@@ -1029,6 +1029,18 @@
         .select("user_id,display_name,role,avatar_url,bio,created_at,is_suspended")
         .eq("user_id", session.user.id).maybeSingle();
       profile = data || null;
+      if (profile) {
+        const { data: accountProfile } = await client.from("profiles").select("name").eq("id", session.user.id).maybeSingle();
+        const displayName = accountProfile && accountProfile.name || session.user.user_metadata && session.user.user_metadata.full_name;
+        const avatarUrl = session.user.user_metadata && session.user.user_metadata.avatar_url || null;
+        const identityUpdate = {};
+        if (displayName && displayName !== profile.display_name) identityUpdate.display_name = displayName;
+        if (avatarUrl !== (profile.avatar_url || null)) identityUpdate.avatar_url = avatarUrl;
+        if (Object.keys(identityUpdate).length) {
+          const { error: identityError } = await client.from("community_profiles").update(identityUpdate).eq("user_id", session.user.id);
+          if (!identityError) Object.assign(profile, identityUpdate);
+        }
+      }
       const legacyAvatar = session.user.user_metadata && session.user.user_metadata.avatar_url;
       if (profile && !profile.avatar_url && typeof legacyAvatar === "string" && /^https:\/\//i.test(legacyAvatar)) {
         const { error: avatarError } = await client.from("community_profiles")
