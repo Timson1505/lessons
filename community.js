@@ -23,6 +23,7 @@
   let hasMore = true;
   let selectedFiles = [];
   let realtimeChannel = null;
+  let initializedUserId = "__not_initialized__";
   let tracks = [];
   let currentTrackIndex = -1;
   let signedAudioUrl = "";
@@ -799,26 +800,48 @@
   }
 
   function renderAuthState() {
-    if (composer) composer.hidden = !session;
-    if (authNotice) authNotice.hidden = Boolean(session);
-    if (loadMore) loadMore.hidden = !session || !hasMore;
+    const ready = Boolean(session && profile);
+    if (composer) composer.hidden = !ready;
+    if (authNotice) {
+      authNotice.hidden = ready;
+      if (session && !profile) authNotice.textContent = "Your account profile is still being prepared. Please refresh or contact the administrator.";
+    }
+    if (loadMore) loadMore.hidden = !ready || !hasMore;
     const reportToggle = $("community-reports-toggle");
-    if (reportToggle) reportToggle.hidden = !session || !profile || profile.role !== "admin";
-    if (!session && feed) {
+    if (reportToggle) reportToggle.hidden = !ready || profile.role !== "admin";
+    if ((!session || !profile) && feed) {
       feed.replaceChildren();
       const empty = make("div", "community-signin-card");
-      empty.append(make("h3", "", "Join the Timson's community"));
-      empty.append(make("p", "", "Sign in or create an account to share ideas, upload photographs, comment and connect with other learners."));
-      const link = make("a", "community-signin-link", "Sign in or create an account");
-      link.href = "account.html#signin";
-      empty.append(link);
+      empty.append(make("h3", "", session ? "Community profile unavailable" : "Join the Timson's community"));
+      empty.append(make("p", "", session
+        ? "Your account is signed in, but its community profile is not available yet. Please refresh or contact the administrator."
+        : "Sign in or create an account to share ideas, upload photographs, comment and connect with other learners."));
+      if (!session) {
+        const link = make("a", "community-signin-link", "Sign in or create an account");
+        link.href = "account.html#signin";
+        empty.append(link);
+      }
       feed.append(empty);
     }
   }
 
   async function initializeSession() {
     const result = await client.auth.getSession();
-    session = result.data && result.data.session || null;
+    const nextSession = result.data && result.data.session || null;
+    const nextUserId = nextSession ? nextSession.user.id : null;
+    if (nextUserId === initializedUserId) return;
+    initializedUserId = nextUserId;
+    if (realtimeChannel) {
+      client.removeChannel(realtimeChannel);
+      realtimeChannel = null;
+    }
+    if (!nextSession && audio) {
+      audio.pause();
+      audio.removeAttribute("src");
+      currentTrackIndex = -1;
+      tracks = [];
+    }
+    session = nextSession;
     profile = null;
     if (session) {
       const { data } = await client.from("community_profiles")
@@ -837,7 +860,6 @@
       setupAdminModeration();
       setupMusic();
       await loadFeed(true);
-      if (realtimeChannel) client.removeChannel(realtimeChannel);
       realtimeChannel = client.channel("timsons-community-live")
         .on("postgres_changes", { event: "*", schema: "public", table: "community_posts" }, () => loadFeed(true))
         .on("postgres_changes", { event: "*", schema: "public", table: "community_comments" }, () => loadFeed(true))
