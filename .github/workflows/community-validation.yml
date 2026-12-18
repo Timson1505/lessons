@@ -7,6 +7,7 @@ on:
       - fix/community-initialization-guard
       - feat/social-playlist-lessons
       - feat/community-moderation-rules
+      - feat/community-profile-playlist-polish
   pull_request:
     branches:
       - main
