@@ -33,9 +33,9 @@ section.innerHTML=`<h2><i class="fas fa-music" aria-hidden="true"></i> Music lib
 <p>Manage the tracks available in Timson's shared playlist. Only administrators can upload, edit, or remove music.</p>
 <div class="music-admin-select-all"><label><input id="profile-music-select-all" type="checkbox"> Select all tracks</label></div>
 <div class="music-admin-toolbar">
-<button id="profile-music-upload-open" type="button"><i class="fas fa-upload"></i> Upload</button>
+<button id="profile-music-upload-open" type="button"><i class="fas fa-upload"></i> Upload music</button>
 <button id="profile-music-edit-open" class="secondary" type="button" disabled><i class="fas fa-pen"></i> Edit</button>
-<button id="profile-music-remove" class="danger" type="button" disabled><i class="fas fa-trash"></i> Remove</button>
+<button id="profile-music-remove" class="danger" type="button" disabled><i class="fas fa-trash"></i> Delete</button>
 <span id="profile-music-selection-count" class="music-admin-selection">0 tracks selected</span>
 </div>
 <div id="profile-music-track-list" class="music-admin-track-list" aria-live="polite"><p class="music-admin-empty">Loading music library…</p></div>
