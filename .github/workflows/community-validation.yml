@@ -53,5 +53,15 @@ jobs:
           if (html.indexOf('id="community"') > html.indexOf('Plans for <span>English teachers</span>')) {
             throw new Error('Community feed must appear before teacher plans.');
           }
-          console.log('Community homepage integration checks passed.');
+          for (const file of ['student-profile.html', 'teacher-profile.html', 'admin-profile.html']) {
+            const profile = fs.readFileSync(file, 'utf8');
+            for (const token of ['id="community-post-form"', 'id="community-post-list"', 'community.js?v=', 'community.css?v=']) {
+              if (!profile.includes(token)) throw new Error(file + ' is missing cabinet community integration: ' + token);
+            }
+          }
+          const studentJs = fs.readFileSync('student-dashboard.js', 'utf8');
+          const rolesJs = fs.readFileSync('roles.js', 'utf8');
+          if (!studentJs.includes("update({display_name:name})") || !studentJs.includes("update({avatar_url:data.publicUrl})")) throw new Error('Student profile identity is not synchronized with community posts.');
+          if (!rolesJs.includes("update({display_name:newName})") || !rolesJs.includes("update({avatar_url:data.publicUrl})")) throw new Error('Teacher/Admin profile identity is not synchronized with community posts.');
+          console.log('Community homepage and personal cabinet integration checks passed.');
           NODE
