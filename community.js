@@ -23,6 +23,8 @@
   let hasMore = true;
   let selectedFiles = [];
   let realtimeChannel = null;
+  let initializedUserId = "__not_initialized__";
+  let musicControlsReady = false;
   let tracks = [];
   let currentTrackIndex = -1;
   let signedAudioUrl = "";
@@ -607,8 +609,10 @@
   function setupAdminModeration() {
     const toggle = $("community-reports-toggle");
     const panel = $("community-reports-panel");
-    if (profile.role !== "admin" || !toggle || !panel) return;
-    toggle.hidden = false;
+    if (!toggle || !panel) return;
+    toggle.hidden = profile.role !== "admin";
+    if (profile.role !== "admin" || toggle.dataset.communityReady === "true") return;
+    toggle.dataset.communityReady = "true";
     toggle.addEventListener("click", () => {
       panel.hidden = !panel.hidden;
       if (!panel.hidden) loadReports();
@@ -619,26 +623,29 @@
     const toggle = $("community-playlist-toggle");
     const close = $("community-music-close");
     if (!toggle || !musicPanel || !audio) return;
-    toggle.addEventListener("click", async () => {
-      musicPanel.hidden = !musicPanel.hidden;
-      toggle.setAttribute("aria-expanded", String(!musicPanel.hidden));
-      if (!musicPanel.hidden) await loadPlaylist();
-    });
-    close && close.addEventListener("click", () => {
-      musicPanel.hidden = true;
-      toggle.setAttribute("aria-expanded", "false");
-    });
-    $("community-music-play") && $("community-music-play").addEventListener("click", togglePlayback);
-    $("community-music-prev") && $("community-music-prev").addEventListener("click", () => selectTrack(currentTrackIndex - 1, true));
-    $("community-music-next") && $("community-music-next").addEventListener("click", () => selectTrack(currentTrackIndex + 1, true));
-    $("community-music-volume") && $("community-music-volume").addEventListener("input", (event) => { audio.volume = Number(event.target.value); });
-    $("community-music-progress") && $("community-music-progress").addEventListener("input", (event) => {
-      if (audio.duration) audio.currentTime = Number(event.target.value) / 100 * audio.duration;
-    });
-    audio.addEventListener("timeupdate", updateProgress);
-    audio.addEventListener("ended", () => selectTrack(currentTrackIndex + 1, true));
-    audio.addEventListener("play", () => updatePlayIcon(true));
-    audio.addEventListener("pause", () => updatePlayIcon(false));
+    if (!musicControlsReady) {
+      musicControlsReady = true;
+      toggle.addEventListener("click", async () => {
+        musicPanel.hidden = !musicPanel.hidden;
+        toggle.setAttribute("aria-expanded", String(!musicPanel.hidden));
+        if (!musicPanel.hidden) await loadPlaylist();
+      });
+      close && close.addEventListener("click", () => {
+        musicPanel.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+      });
+      $("community-music-play") && $("community-music-play").addEventListener("click", togglePlayback);
+      $("community-music-prev") && $("community-music-prev").addEventListener("click", () => selectTrack(currentTrackIndex - 1, true));
+      $("community-music-next") && $("community-music-next").addEventListener("click", () => selectTrack(currentTrackIndex + 1, true));
+      $("community-music-volume") && $("community-music-volume").addEventListener("input", (event) => { audio.volume = Number(event.target.value); });
+      $("community-music-progress") && $("community-music-progress").addEventListener("input", (event) => {
+        if (audio.duration) audio.currentTime = Number(event.target.value) / 100 * audio.duration;
+      });
+      audio.addEventListener("timeupdate", updateProgress);
+      audio.addEventListener("ended", () => selectTrack(currentTrackIndex + 1, true));
+      audio.addEventListener("play", () => updatePlayIcon(true));
+      audio.addEventListener("pause", () => updatePlayIcon(false));
+    }
     setupMusicAdmin();
   }
 
@@ -749,8 +756,10 @@
   function setupMusicAdmin() {
     const form = $("community-music-upload-form");
     const adminBox = $("community-music-admin");
-    if (!form || profile.role !== "admin") return;
-    adminBox.hidden = false;
+    if (!form || !adminBox) return;
+    adminBox.hidden = profile.role !== "admin";
+    if (profile.role !== "admin" || form.dataset.communityReady === "true") return;
+    form.dataset.communityReady = "true";
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const title = $("community-music-upload-title").value.trim();
@@ -799,26 +808,55 @@
   }
 
   function renderAuthState() {
-    if (composer) composer.hidden = !session;
-    if (authNotice) authNotice.hidden = Boolean(session);
-    if (loadMore) loadMore.hidden = !session || !hasMore;
+    const ready = Boolean(session && profile);
+    if (composer) composer.hidden = !ready;
+    if (authNotice) {
+      authNotice.hidden = ready;
+      if (session && !profile) authNotice.textContent = "Your account profile is still being prepared. Please refresh or contact the administrator.";
+    }
+    if (loadMore) loadMore.hidden = !ready || !hasMore;
     const reportToggle = $("community-reports-toggle");
-    if (reportToggle) reportToggle.hidden = !session || !profile || profile.role !== "admin";
-    if (!session && feed) {
+    if (reportToggle) reportToggle.hidden = !ready || profile.role !== "admin";
+    if ((!session || !profile) && feed) {
       feed.replaceChildren();
       const empty = make("div", "community-signin-card");
-      empty.append(make("h3", "", "Join the Timson's community"));
-      empty.append(make("p", "", "Sign in or create an account to share ideas, upload photographs, comment and connect with other learners."));
-      const link = make("a", "community-signin-link", "Sign in or create an account");
-      link.href = "account.html#signin";
-      empty.append(link);
+      empty.append(make("h3", "", session ? "Community profile unavailable" : "Join the Timson's community"));
+      empty.append(make("p", "", session
+        ? "Your account is signed in, but its community profile is not available yet. Please refresh or contact the administrator."
+        : "Sign in or create an account to share ideas, upload photographs, comment and connect with other learners."));
+      if (!session) {
+        const link = make("a", "community-signin-link", "Sign in or create an account");
+        link.href = "account.html#signin";
+        empty.append(link);
+      }
       feed.append(empty);
     }
   }
 
   async function initializeSession() {
     const result = await client.auth.getSession();
-    session = result.data && result.data.session || null;
+    const nextSession = result.data && result.data.session || null;
+    const nextUserId = nextSession ? nextSession.user.id : null;
+    if (nextUserId === initializedUserId) return;
+    initializedUserId = nextUserId;
+    if (realtimeChannel) {
+      client.removeChannel(realtimeChannel);
+      realtimeChannel = null;
+    }
+    if (!nextSession && audio) {
+      audio.pause();
+      audio.removeAttribute("src");
+      currentTrackIndex = -1;
+      tracks = [];
+      if (musicPanel) musicPanel.hidden = true;
+      const playlistToggle = $("community-playlist-toggle");
+      if (playlistToggle) playlistToggle.setAttribute("aria-expanded", "false");
+      const musicAdmin = $("community-music-admin");
+      if (musicAdmin) musicAdmin.hidden = true;
+      const reportsPanel = $("community-reports-panel");
+      if (reportsPanel) reportsPanel.hidden = true;
+    }
+    session = nextSession;
     profile = null;
     if (session) {
       const { data } = await client.from("community_profiles")
@@ -837,7 +875,6 @@
       setupAdminModeration();
       setupMusic();
       await loadFeed(true);
-      if (realtimeChannel) client.removeChannel(realtimeChannel);
       realtimeChannel = client.channel("timsons-community-live")
         .on("postgres_changes", { event: "*", schema: "public", table: "community_posts" }, () => loadFeed(true))
         .on("postgres_changes", { event: "*", schema: "public", table: "community_comments" }, () => loadFeed(true))
