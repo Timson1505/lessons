@@ -162,6 +162,12 @@ async function run(){
  const themeScript=doc.createElement("script");
  themeScript.src=ROOT+"theme-controller.js?v=20261118-cabinet-width1";
  doc.body.append(themeScript);
+ // Final tests use a dedicated protected submission workflow: autosave, submit, and results.
+ if(/\/test\/index\.html$/i.test(path)){
+   const testScript=doc.createElement("script");
+   testScript.src=ROOT+"test-results.js?v=20261218-autosave1";
+   doc.body.append(testScript);
+ }
  document.open();document.write("<!doctype html>\n"+doc.documentElement.outerHTML);document.close();
 }
 run().catch(e=>{console.error("Protected lesson viewer",e);message("Не удалось открыть урок",e.message||"Обновите страницу и попробуйте снова.");});
