@@ -157,4 +157,4 @@ body.dark .subject-level-card,body.dark .subject-library-empty{background:#222}
 <script>
 (()=>{const toggle=document.querySelector('.subject-mobile-toggle');const aside=document.querySelector('.aside');const overlay=document.querySelector('.subject-sidebar-overlay');const close=()=>{aside.classList.remove('subject-aside-open');overlay.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.innerHTML='<i class="fas fa-bars"></i>';};toggle.addEventListener('click',()=>{const open=!aside.classList.contains('subject-aside-open');aside.classList.toggle('subject-aside-open',open);overlay.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.innerHTML=open?'<i class="fas fa-xmark"></i>':'<i class="fas fa-bars"></i>';});overlay.addEventListener('click',close);aside.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',close));})();
 </script>
-</body></html>
+<script src="../../music-launcher.js?v=20261219-persistent1"></script></body></html>
