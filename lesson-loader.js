@@ -115,7 +115,7 @@ async function run(){
    aside.querySelectorAll('a[href*="account.html"],a[href*="#signin"],a[href*="#signup"]').forEach(el=>el.remove());
    const oldSwitcher=doc.querySelector(".style-switcher");if(oldSwitcher)oldSwitcher.remove();
    const switcher=doc.createElement("div");switcher.className="style-switcher";
-   switcher.innerHTML='<div class="style-switcher-toggler s-icon"><i class="fas fa-cog fa-spin"></i></div><div class="day-night s-icon"><i class="fas fa-moon"></i></div><h4>Theme Colors</h4><div class="colors"><span class="color-1" data-theme-color="color-2" aria-label="Red accent colour" title="Red accent colour"><i class="fas fa-droplet" aria-hidden="true"></i></span><span class="color-2" data-theme-color="color-1" aria-label="Blue accent colour" title="Blue accent colour"><i class="fas fa-droplet" aria-hidden="true"></i></span><span class="color-3" data-theme-color="color-3" aria-label="Green accent colour" title="Green accent colour"><i class="fas fa-droplet" aria-hidden="true"></i></span></div>';
+   switcher.innerHTML='<div class="style-switcher-toggler s-icon"><i class="fas fa-cog fa-spin"></i></div><div class="day-night s-icon"><i class="fas fa-moon"></i></div><button class="playlist-toggle s-icon" id="community-playlist-toggle" type="button" aria-label="Open music playlist" aria-expanded="false" title="Music playlist"><i class="fas fa-music" aria-hidden="true"></i></button><h4>Theme Colors</h4><div class="colors"><span class="color-1" data-theme-color="color-2" aria-label="Red accent colour" title="Red accent colour"><i class="fas fa-droplet" aria-hidden="true"></i></span><span class="color-2" data-theme-color="color-1" aria-label="Blue accent colour" title="Blue accent colour"><i class="fas fa-droplet" aria-hidden="true"></i></span><span class="color-3" data-theme-color="color-3" aria-label="Green accent colour" title="Green accent colour"><i class="fas fa-droplet" aria-hidden="true"></i></span></div>';
    doc.body.append(switcher);
  }
  // Keep My Cabinet inside the sidebar so it remains part of the hamburger navigation.
@@ -166,9 +166,25 @@ async function run(){
    if(!link){link=doc.createElement("link");link.rel="stylesheet";link.className="alternate-style";link.title=color;link.disabled=true;doc.head.append(link);}
    link.href=ROOT+color+".css?v=20261118-cabinet-width1";
  });
+ // Reuse the same secure Admin-managed music playlist on protected lesson pages.
+ const communityCss=doc.createElement("link");
+ communityCss.rel="stylesheet";
+ communityCss.href=ROOT+"community.css?v=20261219-social1";
+ doc.head.append(communityCss);
+ const musicPanel=doc.createElement("section");
+ musicPanel.className="community-music-panel";
+ musicPanel.id="community-music-panel";
+ musicPanel.setAttribute("role","dialog");
+ musicPanel.setAttribute("aria-label","Timson's music playlist");
+ musicPanel.hidden=true;
+ musicPanel.innerHTML='<header class="community-music-header"><h3><i class="fas fa-headphones" aria-hidden="true"></i> Timson\'s Playlist</h3><button class="community-icon-button" id="community-music-close" type="button" aria-label="Close playlist"><i class="fas fa-times" aria-hidden="true"></i></button></header><div class="community-music-admin" id="community-music-admin" hidden><form id="community-music-upload-form"><strong>Admin · Add a track</strong><input id="community-music-upload-title" type="text" maxlength="160" placeholder="Track title" required><input id="community-music-upload-artist" type="text" maxlength="160" placeholder="Artist / composer"><label>MP3 audio <input id="community-music-upload-audio" type="file" accept="audio/mpeg,.mp3" required></label><label>Cover image (optional) <input id="community-music-upload-cover" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="community-small-button" type="submit">Upload and publish</button><p class="community-message" id="community-music-upload-message" aria-live="polite"></p></form></div><div class="community-music-list" id="community-music-list"></div><div class="community-music-player"><img class="community-music-cover" id="community-music-cover" src="'+ROOT+'timson_icon.png" alt="Track cover"><div class="community-music-track-meta"><strong id="community-music-title">Choose a track</strong><small id="community-music-artist">Timson\'s playlist</small></div><div class="community-music-controls"><button id="community-music-prev" type="button" aria-label="Previous track"><i class="fas fa-backward"></i></button><button id="community-music-play" type="button" aria-label="Play music"><i class="fas fa-play"></i></button><button id="community-music-next" type="button" aria-label="Next track"><i class="fas fa-forward"></i></button></div><div class="community-music-progress-row"><span id="community-music-current">0:00</span><input id="community-music-progress" type="range" min="0" max="100" value="0" aria-label="Music progress"><span id="community-music-duration">0:00</span></div><div class="community-music-volume-row"><i class="fas fa-volume-up" aria-hidden="true"></i><label for="community-music-volume">Volume</label><input id="community-music-volume" type="range" min="0" max="1" step="0.05" value="0.8"></div><audio id="community-audio" preload="none"></audio></div>';
+ doc.body.append(musicPanel);
  const themeScript=doc.createElement("script");
  themeScript.src=ROOT+"theme-controller.js?v=20261118-cabinet-width1";
  doc.body.append(themeScript);
+ const communityScript=doc.createElement("script");
+ communityScript.src=ROOT+"community.js?v=20261219-social1";
+ doc.body.append(communityScript);
  // Final tests use a dedicated protected submission workflow: autosave, submit, and results.
  if(/\/test\/index\.html$/i.test(path)){
    const testScript=doc.createElement("script");
