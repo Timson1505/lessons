@@ -121,7 +121,10 @@
 .community-music-progress-row input { flex: 1; min-width: 0; accent-color: var(--skin-color); }
 .community-music-volume-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 9px; font-size: 11px; color: var(--text-black-700); }
 .community-music-volume-row input { width: 90px; accent-color: var(--skin-color); }
-.playlist-toggle { top: 110px; }
+.playlist-toggle, .playlist-upload-toggle { top: 110px; width: auto; min-width: 84px; height: 34px; padding: 0 9px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 18px; font-size: 11px; }
+.playlist-toggle span, .playlist-upload-toggle span { font-size: 10px; font-weight: 700; }
+.playlist-upload-toggle { top: 151px; }
+.playlist-upload-toggle[hidden] { display: none; }
 @media (max-width: 900px) {
   .community-section { padding-left: 15px; padding-right: 15px; }
   .community-feed-scroll { max-height: 72vh; }
