@@ -23,7 +23,7 @@ function styles(){const style=document.createElement("style");style.textContent=
 .music-admin-track .track-state{font-size:10px;color:#687386}
 .music-admin-form{display:grid;gap:11px;margin-top:15px;padding:16px;border:1px solid #e4e9f1;border-radius:13px;background:#f8f9fc}
 .music-admin-form[hidden]{display:none!important}.music-admin-form label{display:grid;gap:5px;font-size:12px;font-weight:700;color:#354054}
-.music-admin-form input[type=text],.music-admin-form input[type=file]{width:100%;min-height:40px;padding:9px 10px;border:1px solid #d5dce8;border-radius:9px;background:#fff;font:13px 'DM Sans',sans-serif}
+.music-admin-form input[type=text],.music-admin-form input[type=file],.music-admin-form textarea{width:100%;min-height:40px;padding:9px 10px;border:1px solid #d5dce8;border-radius:9px;background:#fff;font:13px 'DM Sans',sans-serif}
 .music-admin-form-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .music-admin-note{font-size:11px;color:#687386;margin:0}.music-admin-empty{padding:22px;text-align:center;color:#687386;font-size:13px}
 @media(max-width:560px){.music-admin-upload-card{padding:16px}.music-admin-track{grid-template-columns:22px 40px minmax(0,1fr)}.music-admin-track img{width:40px;height:40px}.music-admin-track .track-state{grid-column:3}.music-admin-selection{width:100%;margin-left:0}}
