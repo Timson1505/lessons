@@ -105,6 +105,7 @@ async function updateAccess(){
 }
 function boot(){buildDrawer();createIcon();if(window.supabase?.createClient)updateAccess();else{const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";script.onload=updateAccess;document.head.append(script);}}
 window.TimsonsMusicLauncher={open:drawerOpen,refresh:updateAccess};
-window.addEventListener("pagehide",savePlayback);\nwindow.addEventListener("timsons:music-library-updated",()=>{if(document.getElementById("timsons-music-drawer")?.classList.contains("open"))loadTracks();});
+window.addEventListener("pagehide",savePlayback);
+window.addEventListener("timsons:music-library-updated",()=>{if(document.getElementById("timsons-music-drawer")?.classList.contains("open"))loadTracks();});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 })();
