@@ -1,0 +1,47 @@
+name: Community feature validation
+
+on:
+  push:
+    branches:
+      - feat/timsons-social-community
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate-community:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript syntax
+        run: |
+          node --check community.js
+          node --check script.js
+          node --check nav-auth.js
+      - name: Validate homepage integration
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const required = [
+            'id="community"',
+            'id="community-post-form"',
+            'id="community-post-list"',
+            'id="community-playlist-toggle"',
+            'id="community-music-panel"',
+            'community.js?v='
+          ];
+          for (const token of required) {
+            if (!html.includes(token)) throw new Error('Missing homepage integration: ' + token);
+          }
+          if (html.includes('English that moves you')) throw new Error('Old promotional hero section was not removed.');
+          if (html.indexOf('id="community"') > html.indexOf('Plans for <span>English teachers</span>')) {
+            throw new Error('Community feed must appear before teacher plans.');
+          }
+          console.log('Community homepage integration checks passed.');
+          NODE
