@@ -14,7 +14,49 @@ async function load(){
  ratings=Array.isArray(rr.data)?rr.data:[];
  if(rr.error){message('Students loaded, but rating history could not be loaded: '+rr.error.message,true);}else message('Loaded '+students.length+' student account(s).');
  students.forEach(s=>{names[s.id]=s.name||s.full_name||s.email||'Student';(s.ratings||[]).forEach(r=>ratings.push({...r,student_id:s.id}));});
- renderStudents();renderRatings();
+ renderStudents();renderRatings();await loadTestAttempts();
+}
+async function loadTestAttempts(){
+ const host=$('test-attempts');if(!host)return;
+ host.replaceChildren();
+ const {data:attempts,error}=await db.from('student_test_attempts').select('*').in('status',['submitted','graded']).order('submitted_at',{ascending:false}).limit(100);
+ if(error){host.append(el('p','Could not load test submissions: '+error.message,'error'));return;}
+ if(!attempts?.length){host.append(el('p','No final tests have been submitted yet.','muted'));return;}
+ const studentById=new Map(students.map(s=>[s.id||s.student_id,s]));
+ attempts.forEach(a=>{
+  const student=studentById.get(a.student_id)||{};
+  const card=el('article',undefined,'student-card');
+  const name=student.name||student.full_name||student.email||'Student';
+  const levelPath=String(a.lesson_path||'').replace(/\/test\/index\.html$/i,'').replace(/\/Test\/index\.html$/i,'');
+  const head=el('div',undefined,'student-head');
+  const identity=el('div');identity.append(el('h3',name),el('p',levelPath+' · '+(a.submitted_at?new Date(a.submitted_at).toLocaleString():'Submitted date unavailable'),'muted'));
+  const badge=el('span',a.status==='graded'?'Graded':'Awaiting grading','muted');head.append(identity,badge);card.append(head);
+  if(Number(a.auto_max_points)>0)card.append(el('p','Automatic points: '+Number(a.auto_points).toFixed(1)+' / '+Number(a.auto_max_points).toFixed(1),'muted'));
+  if(a.status==='graded')card.append(el('p','Final score: '+Number(a.score_percent||0).toFixed(1)+' / 100',''));
+  const details=el('details');const summary=el('summary','Open student answers');details.append(summary);
+  const answers=a.answers&&typeof a.answers==='object'?a.answers:{};
+  Object.entries(answers).forEach(([key,item])=>{
+   const block=el('div',undefined,'history');const label=typeof item==='object'&&item?item.label||key:key;const value=typeof item==='object'&&item?item.value??'':item;
+   block.append(el('strong',String(label)));block.append(el('p',String(value||'—')));details.append(block);
+  });
+  card.append(details);
+  const form=el('form',undefined,'grid');form.style.marginTop='14px';
+  const pointsLabel=el('label','Points earned (teacher assessment)','field'),points=document.createElement('input');points.type='number';points.min='0';points.step='0.5';points.required=true;points.value=a.teacher_points??'';points.placeholder='e.g. 82';pointsLabel.append(points);
+  const maxLabel=el('label','Maximum points for teacher-assessed sections','field'),max=document.createElement('input');max.type='number';max.min='0.5';max.step='0.5';max.required=true;max.value=a.teacher_max_points??(Number(a.auto_max_points)>0?Math.max(0.5,100-Number(a.auto_max_points)):100);maxLabel.append(max);
+  const feedbackLabel=el('label','Feedback (optional)','field'),feedback=document.createElement('input');feedback.maxLength=4000;feedback.value=a.teacher_feedback||'';feedback.placeholder='Feedback and next steps';feedbackLabel.append(feedback);
+  const save=el('button','Save final grade','button primary');save.type='submit';form.append(pointsLabel,maxLabel,feedbackLabel,save);
+  const result=el('p','');form.addEventListener('submit',async e=>{
+   e.preventDefault();const earned=Number(points.value),maximum=Number(max.value);
+   if(!Number.isFinite(earned)||!Number.isFinite(maximum)||maximum<=0||earned<0||earned>maximum){result.textContent='Enter valid points: earned points must be between 0 and the maximum.';result.className='error';return;}
+   save.disabled=true;save.textContent='Saving…';
+   const {data,error}=await db.rpc('teacher_grade_test_attempt',{p_attempt_id:a.id,p_teacher_points:earned,p_teacher_max_points:maximum,p_feedback:feedback.value.trim()});
+   save.disabled=false;save.textContent='Save final grade';
+   if(error){result.textContent='Could not save grade: '+error.message;result.className='error';return;}
+   result.textContent='Final grade saved: '+Number(data.score_percent).toFixed(1)+' / 100. The student can now see the result.';result.className='';
+   await loadTestAttempts();
+  });
+  card.append(form,result);host.append(card);
+ });
 }
 function renderStudents(){
  const host=$('students');host.replaceChildren();const q=$('search').value.trim().toLowerCase();
