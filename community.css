@@ -137,3 +137,15 @@
   .community-comment-form button { align-self: flex-end; }
   .community-music-panel { top: 145px; right: 10px; }
 }
+
+.community-rules { margin: 0 0 12px; padding: 11px 14px; border-left: 3px solid var(--skin-color); border-radius: 9px; background: var(--bg-black-100); color: var(--text-black-700); font-size: 12px; line-height: 1.55; }
+.community-rules[hidden] { display: none; }
+.community-admin-management { margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--bg-black-50); }
+.community-admin-management h3 { margin: 0 0 8px; color: var(--text-black-900); font-size: 14px; }
+.community-admin-management textarea { width: 100%; min-height: 90px; resize: vertical; padding: 9px 11px; border: 1px solid var(--bg-black-50); border-radius: 9px; background: var(--bg-black-900); color: var(--text-black-900); font: inherit; font-size: 12px; }
+.community-member-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--bg-black-50); }
+.community-member-identity { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.community-member-identity strong { color: var(--text-black-900); font-size: 12px; }
+.community-member-row button { flex: 0 0 auto; padding: 7px 10px; font-size: 10px; }
+.community-suspend-member { background: #b42318; }
+.community-restore-member { background: #21865b; }
