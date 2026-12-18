@@ -201,6 +201,11 @@
       return;
     }
     for (const file of files) {
+      if (profile && profile.is_suspended) {
+        setMessage(postMessage, "Your community posting privileges are currently suspended.", true);
+        photoInput.value = "";
+        return;
+      }
       if (!ALLOWED_IMAGES.includes(file.type) || file.size > MAX_PHOTO_BYTES) {
         setMessage(postMessage, "Use JPG, PNG or WebP images up to 6 MB each.", true);
         continue;
@@ -237,6 +242,10 @@
     event.preventDefault();
     if (!session || !profile) {
       setMessage(postMessage, "Sign in to publish in the community.", true);
+      return;
+    }
+    if (profile.is_suspended) {
+      setMessage(postMessage, "Your community posting privileges are currently suspended.", true);
       return;
     }
     const input = $("community-post-text");
@@ -542,6 +551,10 @@
   }
 
   function addCommentForm(post, box, countNode, parentId, replyTo) {
+    if (profile.is_suspended) {
+      box.append(make("p", "community-muted", "Your community posting privileges are currently suspended."));
+      return;
+    }
     const old = box.querySelector(".community-comment-form");
     if (old) old.remove();
     const form = make("form", "community-comment-form");
@@ -606,6 +619,78 @@
     });
   }
 
+  async function loadCommunityMembers() {
+    const box = $("community-members-list");
+    if (!box || profile.role !== "admin") return;
+    box.replaceChildren(make("p", "community-muted", "Loading members…"));
+    const { data, error } = await client.from("community_profiles")
+      .select("user_id,display_name,role,is_suspended")
+      .order("role", { ascending: true }).order("display_name", { ascending: true });
+    if (error) { box.replaceChildren(make("p", "community-error", error.message)); return; }
+    box.replaceChildren();
+    (data || []).forEach((member) => {
+      const row = make("div", "community-member-row");
+      const identity = make("div", "community-member-identity");
+      identity.append(make("strong", "", member.display_name || "Member"));
+      identity.append(make("small", "community-muted", roleLabel(member.role) + (member.is_suspended ? " · Posting suspended" : " · Active")));
+      const action = make("button", member.is_suspended ? "community-small-button community-restore-member" : "community-small-button community-suspend-member", member.is_suspended ? "Restore posting" : "Suspend posting");
+      action.type = "button";
+      action.disabled = member.user_id === session.user.id;
+      action.title = action.disabled ? "You cannot suspend your own administrator account." : "";
+      action.addEventListener("click", async () => {
+        action.disabled = true;
+        const { error: updateError } = await client.from("community_profiles")
+          .update({ is_suspended: !member.is_suspended }).eq("user_id", member.user_id);
+        if (updateError) window.alert(updateError.message);
+        else loadCommunityMembers();
+        action.disabled = false;
+      });
+      row.append(identity, action);
+      box.append(row);
+    });
+  }
+
+  async function loadCommunitySettings() {
+    const rulesBox = $("community-rules");
+    const rulesInput = $("community-rules-input");
+    const { data, error } = await client.from("community_settings")
+      .select("rules_text").eq("id", 1).maybeSingle();
+    if (error || !data) return;
+    if (rulesBox) {
+      rulesBox.hidden = !data.rules_text;
+      rulesBox.textContent = "Community guidelines: " + data.rules_text;
+    }
+    if (rulesInput && profile.role === "admin" && document.activeElement !== rulesInput) {
+      rulesInput.value = data.rules_text || "";
+    }
+  }
+
+  function setupCommunityRulesEditor() {
+    const form = $("community-rules-form");
+    if (!form || profile.role !== "admin" || form.dataset.communityReady === "true") return;
+    form.dataset.communityReady = "true";
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const input = $("community-rules-input");
+      const message = $("community-rules-message");
+      const rules = input.value.trim();
+      if (!rules || rules.length > 3000) {
+        setMessage(message, "Enter community rules of up to 3,000 characters.", true);
+        return;
+      }
+      const button = form.querySelector("button[type=submit]");
+      button.disabled = true;
+      const { error } = await client.from("community_settings")
+        .update({ rules_text: rules, updated_by: session.user.id }).eq("id", 1);
+      if (error) setMessage(message, error.message, true);
+      else {
+        setMessage(message, "Community rules saved.");
+        await loadCommunitySettings();
+      }
+      button.disabled = false;
+    });
+  }
+
   function setupAdminModeration() {
     const toggle = $("community-reports-toggle");
     const panel = $("community-reports-panel");
@@ -615,7 +700,11 @@
     toggle.dataset.communityReady = "true";
     toggle.addEventListener("click", () => {
       panel.hidden = !panel.hidden;
-      if (!panel.hidden) loadReports();
+      if (!panel.hidden) {
+        loadReports();
+        loadCommunityMembers();
+        loadCommunitySettings();
+      }
     });
   }
 
@@ -809,10 +898,12 @@
 
   function renderAuthState() {
     const ready = Boolean(session && profile);
-    if (composer) composer.hidden = !ready;
+    const suspended = ready && Boolean(profile.is_suspended);
+    if (composer) composer.hidden = !ready || suspended;
     if (authNotice) {
-      authNotice.hidden = ready;
-      if (session && !profile) authNotice.textContent = "Your account profile is still being prepared. Please refresh or contact the administrator.";
+      authNotice.hidden = ready && !suspended;
+      if (suspended) authNotice.textContent = "Your community posting privileges are currently suspended. You can still read posts and listen to the playlist.";
+      else if (session && !profile) authNotice.textContent = "Your account profile is still being prepared. Please refresh or contact the administrator.";
     }
     if (loadMore) loadMore.hidden = !ready || !hasMore;
     const reportToggle = $("community-reports-toggle");
@@ -832,7 +923,6 @@
       feed.append(empty);
     }
   }
-
   async function initializeSession() {
     const result = await client.auth.getSession();
     const nextSession = result.data && result.data.session || null;
@@ -860,7 +950,7 @@
     profile = null;
     if (session) {
       const { data } = await client.from("community_profiles")
-        .select("user_id,display_name,role,avatar_url,bio")
+        .select("user_id,display_name,role,avatar_url,bio,is_suspended")
         .eq("user_id", session.user.id).maybeSingle();
       profile = data || null;
       const legacyAvatar = session.user.user_metadata && session.user.user_metadata.avatar_url;
@@ -873,7 +963,9 @@
     renderAuthState();
     if (session && profile) {
       setupAdminModeration();
+      setupCommunityRulesEditor();
       setupMusic();
+      await loadCommunitySettings();
       await loadFeed(true);
       realtimeChannel = client.channel("timsons-community-live")
         .on("postgres_changes", { event: "*", schema: "public", table: "community_posts" }, () => loadFeed(true))

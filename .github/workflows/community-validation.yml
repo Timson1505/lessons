@@ -6,6 +6,7 @@ on:
       - feat/timsons-social-community
       - fix/community-initialization-guard
       - feat/social-playlist-lessons
+      - feat/community-moderation-rules
   pull_request:
     branches:
       - main
@@ -23,6 +24,7 @@ jobs:
       - name: Validate JavaScript syntax
         run: |
           node --check community.js
+          node --check lesson-loader.js
           node --check script.js
           node --check nav-auth.js
       - name: Validate homepage integration
@@ -36,6 +38,8 @@ jobs:
             'id="community-post-list"',
             'id="community-playlist-toggle"',
             'id="community-music-panel"',
+            'id="community-rules"',
+            'id="community-members-list"',
             'community.js?v='
           ];
           for (const token of required) {

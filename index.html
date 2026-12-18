@@ -13,7 +13,8 @@
 		<link rel="apple-touch-icon" href="./timson_icon.png">
 		<meta property="og:image" content="./timson_icon.png">
         <link href="style-switcher.css?v=20261114-deployfix1" rel="stylesheet" type="text/css">
-        <link href="design-system.css?v=20261118-cabinet-width1" rel="stylesheet" type="text/css">\n        <link href="community.css?v=20261219-social1" rel="stylesheet" type="text/css">
+        <link href="design-system.css?v=20261118-cabinet-width1" rel="stylesheet" type="text/css">
+        <link href="community.css?v=20261219-social1" rel="stylesheet" type="text/css">
         <!--======== Style Switcher =======-->
         <link href="color-1.css?v=20261114-deployfix1" rel="stylesheet" type="text/css" class="alternate-style" title="color-1" disabled>
         <link href="color-2.css?v=20261114-deployfix1" rel="stylesheet" type="text/css" class="alternate-style" title="color-2" >
@@ -207,6 +208,7 @@
       </div>
     </header>
     <div class="community-feed-scroll" id="community-feed-scroll" aria-label="Scrollable community feed">
+      <div class="community-rules" id="community-rules" hidden></div>
       <div class="community-auth-notice" id="community-auth-notice" hidden>Sign in or create an account to publish posts, upload photographs, like and comment.</div>
       <form class="community-composer" id="community-post-form" hidden>
         <div class="community-composer-top">
@@ -227,6 +229,19 @@
         <div class="community-reports-panel" id="community-reports-panel" hidden>
           <h3>Reported content</h3>
           <div id="community-reports-list"></div>
+          <div class="community-admin-management">
+            <h3>Community members</h3>
+            <p class="community-muted">Suspend or restore a member's ability to publish posts and comments.</p>
+            <div id="community-members-list"></div>
+          </div>
+          <div class="community-admin-management">
+            <h3>Community rules</h3>
+            <form id="community-rules-form">
+              <textarea id="community-rules-input" rows="4" maxlength="3000" placeholder="Write the community rules…" required></textarea>
+              <button class="community-small-button" type="submit">Save rules</button>
+              <p class="community-message" id="community-rules-message" aria-live="polite"></p>
+            </form>
+          </div>
         </div>
       </div>
       <div id="community-post-list" aria-live="polite"></div>
@@ -673,7 +688,8 @@
           <audio id="community-audio" preload="none"></audio>
         </div>
       </section>
-\n      <!--======= Style Switcher Start ========-->
+
+      <!--======= Style Switcher Start ========-->
       <div class="style-switcher">
         <div class="style-switcher-toggler s-icon">
             <i class="fas fa-cog fa-spin"></i>
