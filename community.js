@@ -141,6 +141,25 @@
     head.append(identity, close);
     dialog.append(head);
     if (profileData.bio) dialog.append(make("p", "community-profile-bio", profileData.bio));
+    if (profileData.created_at) dialog.append(make("small", "community-muted", "Member since " + new Date(profileData.created_at).toLocaleDateString()));
+    if (session && profileData.user_id === session.user.id) {
+      const editBio = make("button", "community-small-button", "Edit biography");
+      editBio.type = "button";
+      editBio.addEventListener("click", async () => {
+        const next = window.prompt("Your short public biography (up to 240 characters)", profileData.bio || "");
+        if (next === null || next.length > 240) return;
+        const { error } = await client.from("community_profiles").update({ bio: next.trim() || null }).eq("user_id", session.user.id);
+        if (error) window.alert(error.message);
+        else {
+          profileData.bio = next.trim();
+          if (profile && profile.user_id === session.user.id) profile.bio = profileData.bio;
+          const oldBio = dialog.querySelector(".community-profile-bio");
+          if (oldBio) oldBio.remove();
+          if (profileData.bio) dialog.insertBefore(make("p", "community-profile-bio", profileData.bio), postsTitle);
+        }
+      });
+      dialog.append(editBio);
+    }
     const postsTitle = make("h4", "community-profile-posts-title", "Recent posts");
     const postsBox = make("div", "community-profile-posts");
     dialog.append(postsTitle, postsBox);
@@ -218,10 +237,30 @@
     photoInput.value = "";
   });
 
+  async function optimizeImage(file) {
+    if (file.size < 1024 * 1024 || typeof createImageBitmap !== "function") return file;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close && bitmap.close();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp", lastModified: Date.now() });
+    } catch (_) {
+      return file;
+    }
+  }
+
   async function uploadPostImages(postId) {
     const uploaded = [];
     for (let i = 0; i < selectedFiles.length; i += 1) {
-      const file = selectedFiles[i];
+      const original = selectedFiles[i];
+      const file = await optimizeImage(original);
       const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
       const path = session.user.id + "/" + postId + "/" + crypto.randomUUID() + "." + extension;
       const { error: uploadError } = await client.storage.from("community-images").upload(path, file, {
@@ -302,7 +341,7 @@
     if (loadMore) { loadMore.disabled = true; loadMore.textContent = "Loading…"; }
     try {
       const { data, error } = await client.from("community_posts")
-        .select("id,user_id,content,status,created_at,updated_at,community_profiles(display_name,role,avatar_url,bio),community_post_images(id,storage_path,display_order),community_comments(count),community_likes(count)")
+        .select("id,user_id,content,status,created_at,updated_at,community_profiles(display_name,role,avatar_url,bio,created_at),community_post_images(id,storage_path,display_order),community_comments(count),community_likes(count)")
         .eq("status", "published")
         .order("created_at", { ascending: false })
         .range(offset, offset + PAGE_SIZE - 1);
@@ -761,6 +800,21 @@
     return minutes + ":" + seconds;
   }
 
+  async function reorderMusicTracks(index, direction) {
+    const target = index + direction;
+    if (target < 0 || target >= tracks.length) return;
+    const reordered = tracks.slice();
+    const moved = reordered[index];
+    reordered[index] = reordered[target];
+    reordered[target] = moved;
+    const updates = await Promise.all(reordered.map((track, position) =>
+      client.from("community_music").update({ display_order: position }).eq("id", track.id)
+    ));
+    const failed = updates.find((result) => result.error);
+    if (failed) window.alert(failed.error.message);
+    else await loadPlaylist();
+  }
+
   async function loadPlaylist() {
     const list = $("community-music-list");
     if (!list || !session) return;
@@ -779,6 +833,28 @@
       details.append(make("strong", "", track.title), make("small", "", track.artist || "Timson's playlist"));
       item.append(play, details);
       if (profile.role === "admin") {
+        const edit = make("button", "community-track-admin", "Edit details");
+        edit.type = "button";
+        edit.addEventListener("click", async () => {
+          const title = window.prompt("Track title", track.title);
+          if (title === null || !title.trim()) return;
+          const artist = window.prompt("Artist / composer", track.artist || "");
+          if (artist === null) return;
+          const { error: editError } = await client.from("community_music")
+            .update({ title: title.trim(), artist: artist.trim() || null }).eq("id", track.id);
+          if (editError) window.alert(editError.message); else loadPlaylist();
+        });
+        const up = make("button", "community-track-admin", "↑");
+        up.type = "button";
+        up.disabled = index === 0;
+        up.setAttribute("aria-label", "Move track up");
+        up.addEventListener("click", () => reorderMusicTracks(index, -1));
+        const down = make("button", "community-track-admin", "↓");
+        down.type = "button";
+        down.disabled = index === tracks.length - 1;
+        down.setAttribute("aria-label", "Move track down");
+        down.addEventListener("click", () => reorderMusicTracks(index, 1));
+        item.append(edit, up, down);
         const publish = make("button", "community-track-admin", track.is_published ? "Unpublish" : "Publish");
         publish.type = "button";
         publish.addEventListener("click", async () => {
@@ -880,7 +956,7 @@
         }
         const { error } = await client.from("community_music").insert({
           title: title, artist: artist || null, storage_path: audioPath,
-          cover_path: coverPath, uploaded_by: session.user.id, is_published: true
+          cover_path: coverPath, uploaded_by: session.user.id, is_published: true, display_order: tracks.length
         });
         if (error) throw error;
         form.reset();
@@ -950,7 +1026,7 @@
     profile = null;
     if (session) {
       const { data } = await client.from("community_profiles")
-        .select("user_id,display_name,role,avatar_url,bio,is_suspended")
+        .select("user_id,display_name,role,avatar_url,bio,created_at,is_suspended")
         .eq("user_id", session.user.id).maybeSingle();
       profile = data || null;
       const legacyAvatar = session.user.user_metadata && session.user.user_metadata.avatar_url;
