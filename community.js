@@ -352,6 +352,9 @@
       remove.type = "button";
       remove.addEventListener("click", async () => {
         if (!window.confirm("Delete this post and its comments?")) return;
+        const { data: imageRows } = await client.from("community_post_images").select("storage_path").eq("post_id", post.id);
+        const paths = (imageRows || []).map((row) => row.storage_path);
+        if (paths.length) await client.storage.from("community-images").remove(paths);
         const { error } = await client.from("community_posts").delete().eq("id", post.id);
         if (error) window.alert(error.message); else card.remove();
       });
@@ -507,6 +510,17 @@
         replyBody.append(make("p", "", child.content));
         replyBody.append(make("small", "community-muted", formatDate(child.created_at)));
         replyNode.append(replyBody);
+        if (child.user_id === session.user.id) {
+          const editReply = make("button", "", "Edit");
+          editReply.type = "button";
+          editReply.addEventListener("click", async () => {
+            const next = window.prompt("Edit reply", child.content);
+            if (next === null || !next.trim()) return;
+            const { error: updateError } = await client.from("community_comments").update({ content: next.trim() }).eq("id", child.id);
+            if (updateError) window.alert(updateError.message); else loadComments(post, box, countNode);
+          });
+          replyNode.append(editReply);
+        }
         if (child.user_id === session.user.id || profile.role === "admin") {
           const removeReply = make("button", "", "Delete");
           removeReply.type = "button";
@@ -811,6 +825,12 @@
         .select("user_id,display_name,role,avatar_url,bio")
         .eq("user_id", session.user.id).maybeSingle();
       profile = data || null;
+      const legacyAvatar = session.user.user_metadata && session.user.user_metadata.avatar_url;
+      if (profile && !profile.avatar_url && typeof legacyAvatar === "string" && /^https:\/\//i.test(legacyAvatar)) {
+        const { error: avatarError } = await client.from("community_profiles")
+          .update({ avatar_url: legacyAvatar }).eq("user_id", session.user.id);
+        if (!avatarError) profile.avatar_url = legacyAvatar;
+      }
     }
     renderAuthState();
     if (session && profile) {
