@@ -747,21 +747,36 @@
     });
   }
 
+  function setMusicPanelOpen(open) {
+    if (!musicPanel) return;
+    musicPanel.hidden = !open;
+    const playlistToggle = $("community-playlist-toggle");
+    if (playlistToggle) playlistToggle.setAttribute("aria-expanded", String(open));
+    const uploadToggle = $("community-upload-toggle");
+    if (uploadToggle) uploadToggle.setAttribute("aria-expanded", String(open));
+  }
+
   function setupMusic() {
     const toggle = $("community-playlist-toggle");
+    const uploadToggle = $("community-upload-toggle");
     const close = $("community-music-close");
     if (!toggle || !musicPanel || !audio) return;
+    if (uploadToggle) uploadToggle.hidden = profile.role !== "admin";
     if (!musicControlsReady) {
       musicControlsReady = true;
       toggle.addEventListener("click", async () => {
-        musicPanel.hidden = !musicPanel.hidden;
-        toggle.setAttribute("aria-expanded", String(!musicPanel.hidden));
-        if (!musicPanel.hidden) await loadPlaylist();
+        const open = musicPanel.hidden;
+        setMusicPanelOpen(open);
+        if (open) await loadPlaylist();
       });
-      close && close.addEventListener("click", () => {
-        musicPanel.hidden = true;
-        toggle.setAttribute("aria-expanded", "false");
+      uploadToggle && uploadToggle.addEventListener("click", async () => {
+        if (!profile || profile.role !== "admin") return;
+        setMusicPanelOpen(true);
+        await loadPlaylist();
+        const titleInput = $("community-music-upload-title");
+        if (titleInput) titleInput.focus();
       });
+      close && close.addEventListener("click", () => setMusicPanelOpen(false));
       $("community-music-play") && $("community-music-play").addEventListener("click", togglePlayback);
       $("community-music-prev") && $("community-music-prev").addEventListener("click", () => selectTrack(currentTrackIndex - 1, true));
       $("community-music-next") && $("community-music-next").addEventListener("click", () => selectTrack(currentTrackIndex + 1, true));
@@ -1015,8 +1030,9 @@
       currentTrackIndex = -1;
       tracks = [];
       if (musicPanel) musicPanel.hidden = true;
-      const playlistToggle = $("community-playlist-toggle");
-      if (playlistToggle) playlistToggle.setAttribute("aria-expanded", "false");
+      setMusicPanelOpen(false);
+      const uploadToggle = $("community-upload-toggle");
+      if (uploadToggle) uploadToggle.hidden = true;
       const musicAdmin = $("community-music-admin");
       if (musicAdmin) musicAdmin.hidden = true;
       const reportsPanel = $("community-reports-panel");
