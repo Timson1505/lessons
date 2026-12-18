@@ -14,7 +14,7 @@
 		<meta property="og:image" content="./timson_icon.png">
         <link href="style-switcher.css?v=20261114-deployfix1" rel="stylesheet" type="text/css">
         <link href="design-system.css?v=20261118-cabinet-width1" rel="stylesheet" type="text/css">
-        <link href="community.css?v=20261219-social1" rel="stylesheet" type="text/css">
+        <link href="community.css?v=20261219-postcomposer1" rel="stylesheet" type="text/css">
         <!--======== Style Switcher =======-->
         <link href="color-1.css?v=20261114-deployfix1" rel="stylesheet" type="text/css" class="alternate-style" title="color-1" disabled>
         <link href="color-2.css?v=20261114-deployfix1" rel="stylesheet" type="text/css" class="alternate-style" title="color-2" >
@@ -210,7 +210,8 @@
     <div class="community-feed-scroll" id="community-feed-scroll" aria-label="Scrollable community feed">
       <div class="community-rules" id="community-rules" hidden></div>
       <div class="community-auth-notice" id="community-auth-notice" hidden>Sign in or create an account to publish posts, upload photographs, like and comment.</div>
-      <form class="community-composer" id="community-post-form" hidden>
+      <form class="community-composer" id="community-post-form" aria-label="Create a community post" hidden>
+        <div class="community-composer-heading"><i class="fas fa-pen-to-square" aria-hidden="true"></i><strong>Create a post</strong><span>Share an idea or add photographs</span></div>
         <div class="community-composer-top">
           <textarea id="community-post-text" maxlength="5000" placeholder="What's on your mind? Share your ideas with the Timson's community..." aria-label="Write a community post"></textarea>
         </div>
@@ -219,7 +220,7 @@
             <i class="fas fa-image" aria-hidden="true"></i> Add photographs
             <input id="community-photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple>
           </label>
-          <button class="community-publish-button" id="community-publish-button" type="submit">Publish</button>
+          <button class="community-publish-button" id="community-publish-button" type="submit">Post</button>
         </div>
         <div class="community-photo-preview" id="community-photo-preview"></div>
         <p class="community-message" id="community-post-message" aria-live="polite"></p>
@@ -716,6 +717,6 @@
       <script src="lesson-access.js?v=20261218-admin-full-access1"></script>
       <script src="script.js?v=20261210-responsive-nav1"></script>
       <script src="theme-controller.js?v=20261114-sidebar-parity1"></script>
-      <script src="community.js?v=20261219-social1"></script>
+      <script src="community.js?v=20261219-postcomposer1"></script>
     <script src="music-launcher.js?v=20261219-iconprofile2"></script></body>
 </html>
