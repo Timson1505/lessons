@@ -280,7 +280,7 @@
   postForm && postForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!session || !profile) {
-      setMessage(postMessage, "Sign in to publish in the community.", true);
+      setMessage(postMessage, "Sign in to create a community post.", true);
       return;
     }
     if (profile.is_suspended) {
@@ -298,7 +298,7 @@
       return;
     }
     const submit = $("community-publish-button");
-    if (submit) { submit.disabled = true; submit.textContent = "Publishing…"; }
+    if (submit) { submit.disabled = true; submit.textContent = "Posting…"; }
     let postId = null;
     let uploadedPaths = [];
     try {
@@ -318,7 +318,7 @@
       if (postId) await client.from("community_posts").delete().eq("id", postId);
       setMessage(postMessage, error.message || "The post could not be published. Please try again.", true);
     } finally {
-      if (submit) { submit.disabled = false; submit.textContent = "Share"; }
+      if (submit) { submit.disabled = false; submit.textContent = "Post"; }
     }
   });
 
