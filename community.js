@@ -201,7 +201,12 @@
       return;
     }
     for (const file of files) {
-      if (profile && profile.is_suspended) {\n        setMessage(postMessage, "Your community posting privileges are currently suspended.", true);\n        photoInput.value = "";\n        return;\n      }\n      if (!ALLOWED_IMAGES.includes(file.type) || file.size > MAX_PHOTO_BYTES) {
+      if (profile && profile.is_suspended) {
+        setMessage(postMessage, "Your community posting privileges are currently suspended.", true);
+        photoInput.value = "";
+        return;
+      }
+      if (!ALLOWED_IMAGES.includes(file.type) || file.size > MAX_PHOTO_BYTES) {
         setMessage(postMessage, "Use JPG, PNG or WebP images up to 6 MB each.", true);
         continue;
       }
@@ -237,6 +242,10 @@
     event.preventDefault();
     if (!session || !profile) {
       setMessage(postMessage, "Sign in to publish in the community.", true);
+      return;
+    }
+    if (profile.is_suspended) {
+      setMessage(postMessage, "Your community posting privileges are currently suspended.", true);
       return;
     }
     const input = $("community-post-text");
@@ -889,10 +898,12 @@
 
   function renderAuthState() {
     const ready = Boolean(session && profile);
-    if (composer) composer.hidden = !ready;
+    const suspended = ready && Boolean(profile.is_suspended);
+    if (composer) composer.hidden = !ready || suspended;
     if (authNotice) {
-      authNotice.hidden = ready;
-      if (session && !profile) authNotice.textContent = "Your account profile is still being prepared. Please refresh or contact the administrator.";
+      authNotice.hidden = ready && !suspended;
+      if (suspended) authNotice.textContent = "Your community posting privileges are currently suspended. You can still read posts and listen to the playlist.";
+      else if (session && !profile) authNotice.textContent = "Your account profile is still being prepared. Please refresh or contact the administrator.";
     }
     if (loadMore) loadMore.hidden = !ready || !hasMore;
     const reportToggle = $("community-reports-toggle");
@@ -912,7 +923,6 @@
       feed.append(empty);
     }
   }
-
   async function initializeSession() {
     const result = await client.auth.getSession();
     const nextSession = result.data && result.data.session || null;
@@ -953,7 +963,9 @@
     renderAuthState();
     if (session && profile) {
       setupAdminModeration();
+      setupCommunityRulesEditor();
       setupMusic();
+      await loadCommunitySettings();
       await loadFeed(true);
       realtimeChannel = client.channel("timsons-community-live")
         .on("postgres_changes", { event: "*", schema: "public", table: "community_posts" }, () => loadFeed(true))
