@@ -73,6 +73,18 @@ function buildDrawer(){
  audio.addEventListener("ended",()=>stepTrack(1));
  audio.addEventListener("error",()=>setStatus("This audio file could not be loaded. Refresh the playlist and try again.",true));
 }
+// Keep exactly one HTML audio element playing across all legacy and current music interfaces.
+function enforceSingleAudio(activeAudio){
+ document.querySelectorAll("audio").forEach(other=>{if(other!==activeAudio&&!other.paused){other.pause();}});
+}
+if(!window.__timsonsSingleAudioGuard){
+ window.__timsonsSingleAudioGuard=true;
+ document.addEventListener("play",event=>{
+  const active=event.target;
+  if(!(active instanceof HTMLAudioElement))return;
+  enforceSingleAudio(active);
+ },true);
+}
 function fmt(n){return Number.isFinite(n)?Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0"):"0:00";}
 function setStatus(s,error=false){const n=document.getElementById("tm-music-status");if(n){n.textContent=s||"";n.style.color=error?"#b23b3b":"";}}
 function drawerOpen(){const d=document.getElementById("timsons-music-drawer"),b=document.getElementById("timsons-music-backdrop");if(!d)return;d.classList.add("open");b.classList.add("open");d.setAttribute("aria-hidden","false");loadTracks();}
