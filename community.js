@@ -1041,10 +1041,31 @@
     session = nextSession;
     profile = null;
     if (session) {
-      const { data } = await client.from("community_profiles")
+      let { data: communityProfile, error: communityProfileError } = await client.from("community_profiles")
         .select("user_id,display_name,role,avatar_url,bio,created_at,is_suspended")
         .eq("user_id", session.user.id).maybeSingle();
-      profile = data || null;
+
+      // Repair legacy/new accounts whose community row was not created by the
+      // profile-sync trigger. Updating the existing account profile's name
+      // fires that trigger without granting clients direct community-profile inserts.
+      if (!communityProfile && !communityProfileError) {
+        const { data: accountForRepair } = await client.from("profiles")
+          .select("id,name,role").eq("id", session.user.id).maybeSingle();
+        if (accountForRepair && ["admin", "teacher", "student"].includes(accountForRepair.role)) {
+          await client.from("profiles").update({
+            name: accountForRepair.name || "Member"
+          }).eq("id", session.user.id);
+          const repaired = await client.from("community_profiles")
+            .select("user_id,display_name,role,avatar_url,bio,created_at,is_suspended")
+            .eq("user_id", session.user.id).maybeSingle();
+          communityProfile = repaired.data || null;
+          communityProfileError = repaired.error || null;
+        }
+      }
+      profile = communityProfile || null;
+      if (communityProfileError) {
+        console.error("Timson's community profile could not be loaded:", communityProfileError);
+      }
       if (profile) {
         const { data: accountProfile } = await client.from("profiles").select("name").eq("id", session.user.id).maybeSingle();
         const displayName = accountProfile && accountProfile.name || session.user.user_metadata && session.user.user_metadata.full_name;
