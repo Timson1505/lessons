@@ -1018,7 +1018,9 @@
     const result = await client.auth.getSession();
     const nextSession = result.data && result.data.session || null;
     const nextUserId = nextSession ? nextSession.user.id : null;
-    if (nextUserId === initializedUserId) return;
+    // Auth can fire before the account/profile sync trigger finishes.
+    // Retry initialization for the same signed-in user until a community profile exists.
+    if (nextUserId === initializedUserId && (nextUserId === null || profile)) return;
     initializedUserId = nextUserId;
     if (realtimeChannel) {
       client.removeChannel(realtimeChannel);
