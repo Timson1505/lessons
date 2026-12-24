@@ -149,17 +149,23 @@ async function initTeacherDashboard(){
   client().from('marketplace_teacher_subjects').select('*').eq('teacher_profile_id',t.id),
   client().from('marketplace_lesson_packages').select('*').eq('teacher_profile_id',t.id).order('created_at',{ascending:false}),
   client().from('marketplace_availability').select('*').eq('teacher_profile_id',t.id).order('day_of_week'),
-  client().from('marketplace_teacher_qualifications').select('*').eq('teacher_profile_id',t.id)
- ]);for(const r of [subjects,packages,availability,quals])if(r.error)throw r.error;
+  client().from('marketplace_teacher_qualifications').select('*').eq('teacher_profile_id',t.id),
+  client().from('marketplace_teacher_experience').select('*').eq('teacher_profile_id',t.id),
+  client().from('marketplace_blocked_dates').select('*').eq('teacher_profile_id',t.id).order('blocked_date')
+ ]);for(const r of [subjects,packages,availability,quals,experience,blocked])if(r.error)throw r.error;
  function renderLists(){
   $('mp-subject-list').innerHTML=(subjects.data||[]).map(s=>'<div class="mp-list-item"><strong>'+esc(s.subject_name)+'</strong> · '+esc((s.teaching_levels||[]).join(', '))+' <button class="mp-button" data-delete-subject="'+s.id+'">Remove</button></div>').join('')||'<p class="mp-muted">No subjects added.</p>';
   $('mp-package-list').innerHTML=(packages.data||[]).map(x=>'<div class="mp-list-item"><strong>'+esc(x.title)+'</strong> · '+money(x.price,x.currency)+' · '+x.duration_minutes+' min <button class="mp-button" data-delete-package="'+x.id+'">Remove</button></div>').join('')||'<p class="mp-muted">No packages added.</p>';
   $('mp-availability-list').innerHTML=(availability.data||[]).map(a=>'<div class="mp-list-item"><strong>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][a.day_of_week]+'</strong> · '+String(a.start_time).slice(0,5)+'–'+String(a.end_time).slice(0,5)+' <button class="mp-button" data-delete-availability="'+a.id+'">Remove</button></div>').join('')||'<p class="mp-muted">No weekly availability set.</p>';
   $('mp-qualification-list').innerHTML=(quals.data||[]).map(q=>'<div class="mp-list-item"><strong>'+esc(q.degree)+'</strong> · '+esc(q.institution)+' <button class="mp-button" data-delete-qualification="'+q.id+'">Remove</button></div>').join('')||'<p class="mp-muted">No qualifications added.</p>';
+  $('mp-experience-list').innerHTML=(experience.data||[]).map(x=>'<div class="mp-list-item"><strong>'+esc(x.position)+'</strong> · '+esc(x.employer)+' <button class="mp-button" data-delete-experience="'+x.id+'">Remove</button></div>').join('')||'<p class="mp-muted">No experience added.</p>';
+  $('mp-blocked-list').innerHTML=(blocked.data||[]).map(x=>'<div class="mp-list-item"><strong>'+esc(x.blocked_date)+'</strong> · '+esc(x.reason||'Unavailable')+' <button class="mp-button" data-delete-block="'+x.id+'">Remove</button></div>').join('')||'<p class="mp-muted">No blocked dates.</p>';
   document.querySelectorAll('[data-delete-subject]').forEach(b=>b.onclick=()=>removeRow('marketplace_teacher_subjects',b.dataset.deleteSubject));
   document.querySelectorAll('[data-delete-package]').forEach(b=>b.onclick=()=>removeRow('marketplace_lesson_packages',b.dataset.deletePackage));
   document.querySelectorAll('[data-delete-availability]').forEach(b=>b.onclick=()=>removeRow('marketplace_availability',b.dataset.deleteAvailability));
   document.querySelectorAll('[data-delete-qualification]').forEach(b=>b.onclick=()=>removeRow('marketplace_teacher_qualifications',b.dataset.deleteQualification));
+  document.querySelectorAll('[data-delete-experience]').forEach(b=>b.onclick=()=>removeRow('marketplace_teacher_experience',b.dataset.deleteExperience));
+  document.querySelectorAll('[data-delete-block]').forEach(b=>b.onclick=()=>removeRow('marketplace_blocked_dates',b.dataset.deleteBlock));
  }
  async function removeRow(table,id){if(!confirm('Remove this item?'))return;const {error}=await client().from(table).delete().eq('id',id);if(error)throw error;location.reload();}
 
@@ -181,6 +187,8 @@ async function initTeacherDashboard(){
  $('mp-add-package').addEventListener('submit',async e=>{e.preventDefault();const {error}=await client().from('marketplace_lesson_packages').insert({teacher_profile_id:t.id,subject_name:$('mp-package-subject').value,title:$('mp-package-title').value.trim(),teaching_level:$('mp-package-level').value,duration_minutes:Number($('mp-package-duration').value),price:Number($('mp-package-price').value),currency:$('mp-package-currency').value,lesson_format:$('mp-package-format').value,lesson_type:'individual'});if(error)msg('mp-package-status',error.message,true);else location.reload();});
  $('mp-add-availability').addEventListener('submit',async e=>{e.preventDefault();const {error}=await client().from('marketplace_availability').insert({teacher_profile_id:t.id,day_of_week:Number($('mp-avail-day').value),start_time:$('mp-avail-start').value,end_time:$('mp-avail-end').value,timezone:$('mp-teacher-timezone').value});if(error)msg('mp-availability-status',error.message,true);else location.reload();});
  $('mp-add-qualification').addEventListener('submit',async e=>{e.preventDefault();const {error}=await client().from('marketplace_teacher_qualifications').insert({teacher_profile_id:t.id,institution:$('mp-qual-institution').value.trim(),degree:$('mp-qual-degree').value.trim(),specialization:$('mp-qual-specialization').value.trim()});if(error)msg('mp-qualification-status',error.message,true);else location.reload();});
+ $('mp-add-experience').addEventListener('submit',async e=>{e.preventDefault();const {error}=await client().from('marketplace_teacher_experience').insert({teacher_profile_id:t.id,employer:$('mp-exp-employer').value.trim(),position:$('mp-exp-position').value.trim(),description:$('mp-exp-description').value.trim(),started_on:$('mp-exp-start').value||null,ended_on:$('mp-exp-current').checked?null:($('mp-exp-end').value||null),is_current:$('mp-exp-current').checked});if(error)msg('mp-experience-status',error.message,true);else location.reload();});
+ $('mp-add-blocked').addEventListener('submit',async e=>{e.preventDefault();const {error}=await client().from('marketplace_blocked_dates').insert({teacher_profile_id:t.id,blocked_date:$('mp-block-date').value,all_day:true,reason:$('mp-block-reason').value.trim()});if(error)msg('mp-block-status',error.message,true);else location.reload();});
  $('mp-publish').addEventListener('click',async()=>{const {error}=await client().rpc('marketplace_publish_teacher_profile',{p_publish:!t.is_published});if(error)msg('mp-teacher-profile-status',error.message,true);else location.reload();});
  renderLists();
 }
