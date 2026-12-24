@@ -156,7 +156,7 @@ async function initTeacherDashboard(){
  $('mp-teacher-status').textContent='Marketplace status: '+t.status+(t.is_published?' · Published':' · Not published')+(t.is_verified?' · Verified':'');
  ['full_name','country','city','headline','biography','introduction','teaching_philosophy','timezone','years_experience'].forEach(k=>{const el=$('mp-teacher-'+k);if(el)el.value=t[k]??'';});
  $('mp-teacher-online').checked=t.online_lessons;$('mp-teacher-inperson').checked=t.in_person_lessons;$('mp-teacher-accepting').checked=t.accepting_new_students;
- const [subjects,packages,availability,quals,experience,blocked]=await Promise.all([
+ const [subjects,packages,availability,quals,experience,blocked,reviews]=await Promise.all([
   client().from('marketplace_teacher_subjects').select('*').eq('teacher_profile_id',t.id),
   client().from('marketplace_lesson_packages').select('*').eq('teacher_profile_id',t.id).order('created_at',{ascending:false}),
   client().from('marketplace_availability').select('*').eq('teacher_profile_id',t.id).order('day_of_week'),
