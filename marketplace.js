@@ -38,7 +38,13 @@ async function loadDirectory(){
  if(subject)select=select.replace('marketplace_teacher_subjects(','marketplace_teacher_subjects!inner(');
  if(min||max||currency)select=select.replace('marketplace_lesson_packages(','marketplace_lesson_packages!inner(');
  let query=client().from('marketplace_teacher_profiles').select(select,{count:'exact'}).eq('status','approved').eq('is_published',true);
- if(q)query=query.or('full_name.ilike.%'+q+'%,headline.ilike.%'+q+'%,biography.ilike.%'+q+'%');
+ if(q){
+  const {data:qualificationMatches,error:qualificationError}=await client().from('marketplace_teacher_qualifications').select('teacher_profile_id').or('institution.ilike.%'+q+'%,degree.ilike.%'+q+'%');
+  if(qualificationError)throw qualificationError;
+  const ids=[...new Set((qualificationMatches||[]).map(x=>x.teacher_profile_id))];
+  const searchTerms='full_name.ilike.%'+q+'%,headline.ilike.%'+q+'%,biography.ilike.%'+q+'%'+(ids.length?',id.in.('+ids.join(',')+')':'');
+  query=query.or(searchTerms);
+ }
  if(subject)query=query.eq('marketplace_teacher_subjects.subject_name',subject);
  if(level)query=query.contains('marketplace_teacher_subjects.teaching_levels',[level]);
  if(min)query=query.gte('marketplace_lesson_packages.price',Number(min));
