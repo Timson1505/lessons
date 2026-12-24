@@ -46,5 +46,32 @@ with check (
   )
 );
 
-revoke update on public.marketplace_notifications from authenticated;
+
+-- Remove Supabase default table grants and rebuild a least-privilege grant matrix.
+revoke all on public.marketplace_settings,public.marketplace_teacher_profiles,public.marketplace_teacher_subjects,
+  public.marketplace_teacher_qualifications,public.marketplace_teacher_experience,public.marketplace_lesson_packages,
+  public.marketplace_availability,public.marketplace_blocked_dates,public.marketplace_applications,
+  public.marketplace_bookings,public.marketplace_reviews,public.marketplace_favorites,
+  public.marketplace_payments,public.marketplace_commissions,public.marketplace_payouts,
+  public.marketplace_reports,public.marketplace_notifications from anon,authenticated;
+
+grant select on public.marketplace_settings,public.marketplace_teacher_profiles,public.marketplace_teacher_subjects,
+  public.marketplace_teacher_qualifications,public.marketplace_teacher_experience,public.marketplace_lesson_packages,
+  public.marketplace_availability,public.marketplace_reviews to anon,authenticated;
+grant insert,update,delete on public.marketplace_teacher_profiles,public.marketplace_teacher_subjects,
+  public.marketplace_teacher_qualifications,public.marketplace_teacher_experience,public.marketplace_lesson_packages,
+  public.marketplace_availability,public.marketplace_blocked_dates,public.marketplace_favorites to authenticated;
+grant insert,update on public.marketplace_applications to authenticated;
+grant select on public.marketplace_applications,public.marketplace_blocked_dates,public.marketplace_bookings,
+  public.marketplace_payments,public.marketplace_commissions,public.marketplace_payouts,
+  public.marketplace_reports,public.marketplace_notifications to authenticated;
+grant insert,update on public.marketplace_reports to authenticated;
+grant insert on public.marketplace_reviews to authenticated;
+grant update(teacher_response) on public.marketplace_reviews to authenticated;
+grant update on public.marketplace_settings to authenticated;
 grant update(read_at) on public.marketplace_notifications to authenticated;
+
+-- Sensitive financial tables are read-only to clients; writes must originate from a verified server integration.
+revoke insert,update,delete on public.marketplace_bookings,public.marketplace_payments,
+  public.marketplace_commissions,public.marketplace_payouts from anon,authenticated;
+
