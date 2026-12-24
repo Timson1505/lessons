@@ -16,12 +16,12 @@ async function identity(required){const {data:{session:s},error}=await client().
 function headerLinks(){const nav=$('mp-nav');if(!nav)return;nav.innerHTML='<a href="marketplace.html">Find a Teacher</a><a href="become-a-teacher.html">Become a Teacher</a><a href="my-bookings.html">My Bookings</a><a href="account.html">My Cabinet</a>';}
 function rating(t){const a=(t.marketplace_reviews||[]).filter(r=>r.moderation_status==='published').map(r=>Number(r.overall_rating));return a.length?{avg:a.reduce((x,y)=>x+y,0)/a.length,count:a.length}:{avg:0,count:0};}
 function subjectNames(t){return (t.marketplace_teacher_subjects||[]).map(s=>s.subject_name);}
-function priceSummary(t){const p=(t.marketplace_lesson_packages||[]).filter(x=>x.is_active);if(!p.length)return 'Pricing not set';const first=p.sort((a,b)=>Number(a.price)-Number(b.price))[0];return 'From '+money(first.price,first.currency)+' / '+first.duration_minutes+' min';}
+function priceSummary(t){const p=(t.marketplace_lesson_packages||[]).filter(x=>x.is_active);if(!p.length)return 'Pricing not set';const lows={};p.forEach(x=>{if(!lows[x.currency]||Number(x.price)<Number(lows[x.currency].price))lows[x.currency]=x;});return 'From '+Object.values(lows).map(x=>money(x.price,x.currency)+' / '+x.duration_minutes+' min').join(' · ');}
 function teacherCard(t){const r=rating(t),subjects=subjectNames(t);return '<article class="mp-card"><img class="mp-avatar" src="'+esc(t.avatar_url||'https://placehold.co/160x160?text=Teacher')+'" alt="Profile photo of '+esc(t.full_name)+'" loading="lazy"><div><h3>'+esc(t.full_name)+'</h3><div class="mp-muted">'+esc([t.city,t.country].filter(Boolean).join(', ')||'Location not specified')+'</div><div class="mp-tags">'+subjects.slice(0,3).map(s=>'<span class="mp-tag">'+esc(s)+'</span>').join('')+'</div><p class="mp-muted">'+esc(t.headline||'Teacher on Timson’s Marketplace')+'</p><p class="mp-muted">'+esc(t.years_experience)+' years experience · '+esc(t.completed_lessons_count||0)+' completed lessons · '+(r.count?'<span class="mp-stars">★ '+r.avg.toFixed(1)+'</span> ('+r.count+' reviews)':'No reviews yet')+'</p><p><strong>'+esc(priceSummary(t))+'</strong></p>'+(t.is_verified?'<span class="mp-badge">✓ Verified Teacher</span>':'')+'<div class="mp-card-actions"><a class="mp-button" href="marketplace-profile.html?slug='+encodeURIComponent(t.slug)+'">View Profile</a><a class="mp-button primary" href="marketplace-profile.html?slug='+encodeURIComponent(t.slug)+'#booking">Book a Lesson</a></div></div></article>';}
 async function loadDirectory(){
  const root=$('teacher-directory');if(!root)return;
  const page=Number($('mp-page')?.value||0),q=$('mp-query')?.value.trim().replace(/[,%()]/g,' ')||'';
- const subject=$('mp-subject')?.value||'',level=$('mp-level')?.value||'',country=$('mp-country')?.value.trim()||'';
+ const subject=$('mp-subject')?.value||'',level=$('mp-level')?.value||'',country=$('mp-country')?.value.trim()||'',city=$('mp-city')?.value.trim()||'';
  const min=$('mp-min-price')?.value,max=$('mp-max-price')?.value,currency=$('mp-currency')?.value||'';
  const ratingMin=Number($('mp-rating')?.value||0),exp=$('mp-experience')?.value||'',language=$('mp-language')?.value.trim()||'';
  let select='id,slug,full_name,avatar_url,country,city,headline,biography,languages,years_experience,completed_lessons_count,online_lessons,in_person_lessons,accepting_new_students,is_verified,is_featured,created_at,marketplace_teacher_subjects(subject_name,is_primary,teaching_levels),marketplace_lesson_packages(id,title,subject_name,teaching_level,duration_minutes,price,currency,lesson_format,is_active),marketplace_reviews(overall_rating,moderation_status),marketplace_availability(day_of_week,is_active)';
@@ -35,12 +35,14 @@ async function loadDirectory(){
  if(max)query=query.lte('marketplace_lesson_packages.price',Number(max));
  if(currency)query=query.eq('marketplace_lesson_packages.currency',currency);
  if(country)query=query.ilike('country','%'+country.replace(/[%_]/g,'')+'%');
+ if(city)query=query.ilike('city','%'+city.replace(/[%_]/g,'')+'%');
  if(language)query=query.contains('languages',[language]);
  if(exp==='0-2')query=query.lte('years_experience',2);
  if(exp==='3-5')query=query.gte('years_experience',3).lte('years_experience',5);
  if(exp==='6-10')query=query.gte('years_experience',6).lte('years_experience',10);
  if(exp==='10+')query=query.gte('years_experience',10);
  if($('mp-online')?.checked)query=query.eq('online_lessons',true);
+ if($('mp-inperson')?.checked)query=query.eq('in_person_lessons',true);
  if($('mp-verified')?.checked)query=query.eq('is_verified',true);
  if($('mp-accepting')?.checked)query=query.eq('accepting_new_students',true);
  const sort=$('mp-sort')?.value||'recommended';
@@ -57,16 +59,16 @@ async function loadDirectory(){
    if($('mp-today')?.checked&&!days.includes(day))return false;
    if($('mp-week')?.checked&&!days.length)return false;
   }
-  if(min&&!pk.some(p=>Number(p.price)>=Number(min)))return false;
-  if(max&&!pk.some(p=>Number(p.price)<=Number(max)))return false;
+  const matched=pk.filter(p=>(!currency||p.currency===currency)&&(!min||Number(p.price)>=Number(min))&&(!max||Number(p.price)<=Number(max)));
+  if((min||max||currency)&&!matched.length)return false;
   return true;
  });
  rows.sort((a,b)=>{
   if(sort==='rating')return rating(b).avg-rating(a).avg;
   if(sort==='experience')return b.years_experience-a.years_experience;
-  if(sort==='popular')return rating(b).count-rating(a).count;
-  if(sort==='price-low')return Math.min(...(a.marketplace_lesson_packages||[]).map(p=>p.price||Infinity))-Math.min(...(b.marketplace_lesson_packages||[]).map(p=>p.price||Infinity));
-  if(sort==='price-high')return Math.max(...(b.marketplace_lesson_packages||[]).map(p=>p.price||0))-Math.max(...(a.marketplace_lesson_packages||[]).map(p=>p.price||0));
+  if(sort==='popular')return Number(b.completed_lessons_count||0)-Number(a.completed_lessons_count||0);
+  if(sort==='recent')return new Date(b.created_at)-new Date(a.created_at);
+  if(sort==='price-low'||sort==='price-high'){if(!currency)return 0;const av=Math.min(...(a.marketplace_lesson_packages||[]).filter(p=>p.currency===currency).map(p=>Number(p.price)),Infinity),bv=Math.min(...(b.marketplace_lesson_packages||[]).filter(p=>p.currency===currency).map(p=>Number(p.price)),Infinity);return sort==='price-low'?av-bv:bv-av;}
   return Number(b.is_featured)-Number(a.is_featured);
  });
  $('mp-count').textContent=(count??rows.length)+' approved profile(s)';
@@ -240,8 +242,9 @@ async function initAdmin(){
   client().from('marketplace_reviews').select('id,overall_rating,feedback,moderation_status,created_at,teacher_profile_id').order('created_at',{ascending:false}).limit(200),
   client().from('marketplace_reports').select('id,reason,status,created_at,teacher_profile_id,review_id').order('created_at',{ascending:false}).limit(200)
  ]);for(const r of [apps,teachers,bookings,settings,payments,commissions,payouts,reviews,reports])if(r.error)throw r.error;
- const paidTotal=payments.data.filter(x=>x.status==='paid').reduce((n,x)=>n+Number(x.amount),0),commissionTotal=commissions.data.filter(x=>x.status==='earned').reduce((n,x)=>n+Number(x.commission_amount),0),payoutDue=payouts.data.filter(x=>['pending','processing'].includes(x.status)).reduce((n,x)=>n+Number(x.amount),0);
- $('mp-admin-metrics').innerHTML='<article class="mp-metric"><strong>'+teachers.data.length+'</strong><span>Teacher profiles</span></article><article class="mp-metric"><strong>'+teachers.data.filter(t=>t.is_verified).length+'</strong><span>Verified teachers</span></article><article class="mp-metric"><strong>'+apps.data.filter(a=>['pending','under_review'].includes(a.status)).length+'</strong><span>Pending applications</span></article><article class="mp-metric"><strong>'+bookings.data.length+'</strong><span>Bookings</span></article><article class="mp-metric"><strong>'+bookings.data.filter(b=>b.status==='completed').length+'</strong><span>Completed lessons</span></article><article class="mp-metric"><strong>'+money(paidTotal,'USD')+'</strong><span>Paid turnover (USD only)</span></article><article class="mp-metric"><strong>'+money(commissionTotal,'USD')+'</strong><span>Earned commission (USD only)</span></article><article class="mp-metric"><strong>'+money(payoutDue,'USD')+'</strong><span>Pending payouts (USD only)</span></article>';
+ const moneyTotals=(rows,amountField,statuses)=>{const totals={};rows.filter(x=>statuses.includes(x.status)).forEach(x=>totals[x.currency]=(totals[x.currency]||0)+Number(x[amountField]));return Object.entries(totals).map(([c,v])=>money(v,c)).join(' · ')||'—';};
+ const paidTotal=moneyTotals(payments.data,'amount',['paid']),commissionTotal=moneyTotals(commissions.data,'commission_amount',['earned']),payoutDue=moneyTotals(payouts.data,'amount',['pending','processing']);
+ $('mp-admin-metrics').innerHTML='<article class="mp-metric"><strong>'+teachers.data.length+'</strong><span>Teacher profiles</span></article><article class="mp-metric"><strong>'+teachers.data.filter(t=>t.is_verified).length+'</strong><span>Verified teachers</span></article><article class="mp-metric"><strong>'+apps.data.filter(a=>['pending','under_review'].includes(a.status)).length+'</strong><span>Pending applications</span></article><article class="mp-metric"><strong>'+bookings.data.length+'</strong><span>Bookings</span></article><article class="mp-metric"><strong>'+bookings.data.filter(b=>b.status==='completed').length+'</strong><span>Completed lessons</span></article><article class="mp-metric"><strong>'+paidTotal+'</strong><span>Paid turnover</span></article><article class="mp-metric"><strong>'+commissionTotal+'</strong><span>Earned commission</span></article><article class="mp-metric"><strong>'+payoutDue+'</strong><span>Pending payouts</span></article>';
  $('mp-admin-commission').value=Number(settings.data.commission_rate)*100;
  $('mp-admin-cancellation').value=settings.data.cancellation_notice_hours;
  $('mp-admin-min-notice').value=settings.data.minimum_booking_notice_minutes;
