@@ -163,8 +163,10 @@ async function initTeacherDashboard(){
   client().from('marketplace_teacher_qualifications').select('*').eq('teacher_profile_id',t.id),
   client().from('marketplace_teacher_experience').select('*').eq('teacher_profile_id',t.id),
   client().from('marketplace_blocked_dates').select('*').eq('teacher_profile_id',t.id).order('blocked_date'),
-  client().from('marketplace_reviews').select('id,overall_rating,feedback,teacher_response,created_at').eq('teacher_profile_id',t.id).order('created_at',{ascending:false})
- ]);for(const r of [subjects,packages,availability,quals,experience,blocked,reviews])if(r.error)throw r.error;
+  client().from('marketplace_reviews').select('id,overall_rating,feedback,teacher_response,created_at').eq('teacher_profile_id',t.id).order('created_at',{ascending:false}),
+  client().from('marketplace_commissions').select('commission_amount,teacher_amount,currency,status').eq('teacher_profile_id',t.id),
+  client().from('marketplace_payouts').select('amount,currency,status,created_at').eq('teacher_profile_id',t.id).order('created_at',{ascending:false})
+ ]);for(const r of [subjects,packages,availability,quals,experience,blocked,reviews,commissions,payouts])if(r.error)throw r.error;
  function renderLists(){
   $('mp-subject-list').innerHTML=(subjects.data||[]).map(s=>'<div class="mp-list-item"><strong>'+esc(s.subject_name)+'</strong> · '+esc((s.teaching_levels||[]).join(', '))+' <button class="mp-button" data-delete-subject="'+s.id+'">Remove</button></div>').join('')||'<p class="mp-muted">No subjects added.</p>';
   $('mp-package-list').innerHTML=(packages.data||[]).map(x=>'<div class="mp-list-item"><strong>'+esc(x.title)+'</strong> · '+money(x.price,x.currency)+' · '+x.duration_minutes+' min <button class="mp-button" data-delete-package="'+x.id+'">Remove</button></div>').join('')||'<p class="mp-muted">No packages added.</p>';
@@ -172,6 +174,7 @@ async function initTeacherDashboard(){
   $('mp-qualification-list').innerHTML=(quals.data||[]).map(q=>'<div class="mp-list-item"><strong>'+esc(q.degree)+'</strong> · '+esc(q.institution)+' <button class="mp-button" data-delete-qualification="'+q.id+'">Remove</button></div>').join('')||'<p class="mp-muted">No qualifications added.</p>';
   $('mp-experience-list').innerHTML=(experience.data||[]).map(x=>'<div class="mp-list-item"><strong>'+esc(x.position)+'</strong> · '+esc(x.employer)+' <button class="mp-button" data-delete-experience="'+x.id+'">Remove</button></div>').join('')||'<p class="mp-muted">No experience added.</p>';
   $('mp-blocked-list').innerHTML=(blocked.data||[]).map(x=>'<div class="mp-list-item"><strong>'+esc(x.blocked_date)+'</strong> · '+esc(x.reason||'Unavailable')+' <button class="mp-button" data-delete-block="'+x.id+'">Remove</button></div>').join('')||'<p class="mp-muted">No blocked dates.</p>';
+  $('mp-teacher-earnings').innerHTML='<div class="mp-list-item"><strong>Earned teacher share</strong><p>'+moneyTotals(commissions.data||[],'teacher_amount',['earned'])+'</p></div><div class="mp-list-item"><strong>Pending payouts</strong><p>'+moneyTotals(payouts.data||[],'amount',['pending','processing'])+'</p></div>';
   $('mp-teacher-reviews').innerHTML=(reviews.data||[]).map(r=>'<article class="mp-list-item"><strong>★ '+r.overall_rating+'/5</strong><p>'+esc(r.feedback)+'</p><textarea data-review-response="'+r.id+'" maxlength="2000" placeholder="Write a public response">'+esc(r.teacher_response||'')+'</textarea><button class="mp-button" data-save-review="'+r.id+'">Save response</button></article>').join('')||'<p class="mp-muted">No student reviews yet.</p>';
   document.querySelectorAll('[data-delete-subject]').forEach(b=>b.onclick=()=>removeRow('marketplace_teacher_subjects',b.dataset.deleteSubject));
   document.querySelectorAll('[data-delete-package]').forEach(b=>b.onclick=()=>removeRow('marketplace_lesson_packages',b.dataset.deletePackage));
@@ -207,7 +210,7 @@ async function initTeacherDashboard(){
  renderLists();
 }
 async function initBookings(){
- const p=await identity(['student','teacher','admin']);let query=client().from('marketplace_bookings').select('*,marketplace_teacher_profiles(full_name,slug,user_id)').order('starts_at',{ascending:false}).limit(100);
+ const p=await identity(['student','teacher','admin']);let query=client().from('marketplace_bookings').select('*,marketplace_teacher_profiles(full_name,slug,user_id),marketplace_payments(status)').order('starts_at',{ascending:false}).limit(100);
  if(p.role==='student')query=query.eq('student_id',p.id);
  if(p.role==='teacher'){const {data:t}=await client().from('marketplace_teacher_profiles').select('id').eq('user_id',p.id).maybeSingle();if(!t){$('booking-list').innerHTML='<div class="mp-empty">No marketplace profile yet.</div>';return;}query=query.eq('teacher_profile_id',t.id);}
  const {data,error}=await query;if(error)throw error;
