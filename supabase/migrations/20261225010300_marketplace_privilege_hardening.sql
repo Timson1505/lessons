@@ -75,3 +75,24 @@ grant update(read_at) on public.marketplace_notifications to authenticated;
 revoke insert,update,delete on public.marketplace_bookings,public.marketplace_payments,
   public.marketplace_commissions,public.marketplace_payouts from anon,authenticated;
 
+
+-- Public directory access must not expose internal account IDs or private document paths.
+revoke select on public.marketplace_teacher_profiles,public.marketplace_teacher_qualifications,public.marketplace_reviews from anon,authenticated;
+grant select(id,slug,full_name,avatar_url,country,city,headline,biography,introduction,teaching_philosophy,
+  languages,years_experience,timezone,online_lessons,in_person_lessons,accepting_new_students,status,
+  is_published,is_verified,is_featured,completed_lessons_count,created_at,updated_at)
+  on public.marketplace_teacher_profiles to anon;
+grant select(id,user_id,slug,full_name,avatar_url,country,city,headline,biography,introduction,teaching_philosophy,
+  languages,years_experience,timezone,online_lessons,in_person_lessons,accepting_new_students,status,
+  is_published,is_verified,is_featured,approved_by,approved_at,completed_lessons_count,created_at,updated_at)
+  on public.marketplace_teacher_profiles to authenticated;
+grant select(id,teacher_profile_id,institution,degree,specialization,is_public,created_at)
+  on public.marketplace_teacher_qualifications to anon,authenticated;
+grant select(id,teacher_profile_id,institution,degree,specialization,is_public,created_at,certificate_path)
+  on public.marketplace_teacher_qualifications to authenticated;
+grant select(id,teacher_profile_id,overall_rating,teaching_quality,communication,punctuality,
+  feedback,teacher_response,moderation_status,created_at,updated_at)
+  on public.marketplace_reviews to anon;
+grant select(id,booking_id,teacher_profile_id,student_id,overall_rating,teaching_quality,communication,
+  punctuality,feedback,teacher_response,moderation_status,created_at,updated_at)
+  on public.marketplace_reviews to authenticated;
