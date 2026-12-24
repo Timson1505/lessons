@@ -98,8 +98,9 @@ async function createClass(event) {
   }
   const end = new Date(start.getTime() + Number(values.get("duration")) * 60_000);
   const studentIds = values.getAll("student_ids").filter(Boolean);
-  if (values.get("class_type") === "individual" && studentIds.length > 1) {
-    message("An individual lesson can have only one invited student.", true); return;
+  if (!studentIds.length) { message("Invite at least one connected student to this class.", true); return; }
+  if (values.get("class_type") === "individual" && studentIds.length !== 1) {
+    message("An individual lesson requires exactly one invited student.", true); return;
   }
   const { data: conflicts, error: conflictError } = await db.from("live_classes")
     .select("id,title,scheduled_start,scheduled_end")
