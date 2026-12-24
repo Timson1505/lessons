@@ -84,6 +84,7 @@ async function initDirectory(){
  $('mp-prev')?.addEventListener('click',()=>{$('mp-page').value=String(Math.max(0,Number($('mp-page').value)-1));loadDirectory().catch(e=>msg('mp-directory-status',e.message,true));});
  $('mp-next')?.addEventListener('click',()=>{$('mp-page').value=String(Number($('mp-page').value)+1);loadDirectory().catch(e=>msg('mp-directory-status',e.message,true));});
  $('mp-sort')?.addEventListener('change',()=>loadDirectory().catch(e=>msg('mp-directory-status',e.message,true)));
+ $('mp-apply')?.addEventListener('click',()=>{$('mp-page').value='0';loadDirectory().catch(e=>msg('mp-directory-status',e.message,true));});
  document.querySelectorAll('[data-subject-shortcut]').forEach(b=>b.addEventListener('click',()=>{$('mp-subject').value=b.dataset.subjectShortcut;$('mp-page').value='0';loadDirectory().catch(e=>msg('mp-directory-status',e.message,true));}));
  await loadDirectory();
 }
