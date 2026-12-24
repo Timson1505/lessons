@@ -480,9 +480,6 @@ begin
     on conflict(event_key) do nothing;
   elsif new.status is distinct from old.status then
     if new.status='confirmed' and new.lesson_format='online' and new.live_class_id is null then
-      if new.subject_name not in ('English','French','Mathematics','Biology','Chemistry') then
-        raise exception 'This subject is not yet supported by Live Classroom';
-      end if;
       insert into public.live_classes(
         teacher_id,title,description,subject,level,class_type,scheduled_start,scheduled_end,
         timezone,status,created_by,max_participants
@@ -552,7 +549,7 @@ begin
         user_id,slug,full_name,country,city,biography,teaching_philosophy,languages,years_experience,status,is_published
       ) values (
         v_app.applicant_id,
-        lower(regexp_replace(trim(v_app.full_name),'[^a-zA-Z0-9]+','-','g'))||'-'||substr(replace(v_app.applicant_id::text,'-',''),1,6),
+        coalesce(nullif(trim(both '-' from lower(regexp_replace(trim(v_app.full_name),'[^a-zA-Z0-9]+','-','g'))),''),'teacher')||'-'||substr(replace(v_app.applicant_id::text,'-',''),1,6),
         v_app.full_name,v_app.country,v_app.city,v_app.biography,v_app.methodology,v_app.languages,v_app.years_experience,
         'approved',false
       ) on conflict(user_id) do nothing;
