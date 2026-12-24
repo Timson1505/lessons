@@ -161,6 +161,20 @@ async function initTeacherDashboard(){
   document.querySelectorAll('[data-delete-qualification]').forEach(b=>b.onclick=()=>removeRow('marketplace_teacher_qualifications',b.dataset.deleteQualification));
  }
  async function removeRow(table,id){if(!confirm('Remove this item?'))return;const {error}=await client().from(table).delete().eq('id',id);if(error)throw error;location.reload();}
+
+ $('mp-teacher-photo-file')?.addEventListener('change',async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>2*1024*1024){msg('mp-teacher-profile-status','Choose JPG, PNG or WebP up to 2 MB.',true);return;}
+  const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+  const path=p.id+'/marketplace-'+Date.now()+'.'+ext;
+  const up=await client().storage.from('profile-photos').upload(path,file,{contentType:file.type,upsert:false});
+  if(up.error){msg('mp-teacher-profile-status',up.error.message,true);return;}
+  const {data}=client().storage.from('profile-photos').getPublicUrl(path);
+  const {error:save}=await client().from('marketplace_teacher_profiles').update({avatar_url:data.publicUrl}).eq('id',t.id);
+  if(save){msg('mp-teacher-profile-status',save.message,true);return;}
+  $('mp-teacher-photo-preview').src=data.publicUrl;msg('mp-teacher-profile-status','Marketplace profile photo updated.');
+ });
+
  $('mp-teacher-profile-form').addEventListener('submit',async e=>{e.preventDefault();try{const patch={};['full_name','country','city','headline','biography','introduction','teaching_philosophy','timezone'].forEach(k=>patch[k]=$('mp-teacher-'+k).value.trim());patch.years_experience=Number($('mp-teacher-years_experience').value||0);patch.online_lessons=$('mp-teacher-online').checked;patch.in_person_lessons=$('mp-teacher-inperson').checked;patch.accepting_new_students=$('mp-teacher-accepting').checked;patch.languages=$('mp-teacher-languages').value.split(',').map(x=>x.trim()).filter(Boolean);const {error}=await client().from('marketplace_teacher_profiles').update(patch).eq('id',t.id);if(error)throw error;msg('mp-teacher-profile-status','Public profile saved.');}catch(err){msg('mp-teacher-profile-status',err.message,true);}});
  $('mp-add-subject').addEventListener('submit',async e=>{e.preventDefault();const levels=[...$('mp-subject-levels').selectedOptions].map(o=>o.value);const {error}=await client().from('marketplace_teacher_subjects').insert({teacher_profile_id:t.id,subject_name:$('mp-subject-name').value.trim(),is_primary:$('mp-subject-primary').checked,teaching_levels:levels});if(error)msg('mp-subject-status',error.message,true);else location.reload();});
  $('mp-add-package').addEventListener('submit',async e=>{e.preventDefault();const {error}=await client().from('marketplace_lesson_packages').insert({teacher_profile_id:t.id,subject_name:$('mp-package-subject').value,title:$('mp-package-title').value.trim(),teaching_level:$('mp-package-level').value,duration_minutes:Number($('mp-package-duration').value),price:Number($('mp-package-price').value),currency:$('mp-package-currency').value,lesson_format:$('mp-package-format').value,lesson_type:'individual'});if(error)msg('mp-package-status',error.message,true);else location.reload();});
@@ -194,7 +208,7 @@ async function initFavorites(){
  const host=$('favorite-list');if(!host)return;
  host.innerHTML=(data||[]).map(row=>{
   const t=row.marketplace_teacher_profiles;if(!t)return '';
-  return teacherCard(t).replace('<article class="mp-card">','<article class="mp-card"><div class="mp-small">Saved '+dateTime(row.created_at)+'</div>');
+  return teacherCard(t);
  }).join('')||'<div class="mp-empty">You have not saved any teachers yet. Browse the directory and add teachers to Favorites.</div>';
 }
 
