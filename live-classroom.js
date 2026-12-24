@@ -50,7 +50,10 @@ function renderClass(c) {
   const status = classStatus(c);
   const manager = canManage(c);
   const actions = [];
-  if (status !== "cancelled" && status !== "completed" && status !== "missed") actions.push('<button data-join="' + c.id + '">Join classroom</button>');
+  const now = Date.now(), startAt = new Date(c.scheduled_start).getTime(), endAt = new Date(c.scheduled_end).getTime();
+  const joinOpens = state.profile.role === "admin" ? startAt - 30 * 60_000 : startAt - (state.profile.role === "teacher" ? 30 : 10) * 60_000;
+  const joinAllowed = !["cancelled","completed","missed"].includes(status) && now >= joinOpens && now <= endAt + 15 * 60_000;
+  if (joinAllowed) actions.push('<button data-join="' + c.id + '">Join classroom</button>');
   if (manager && c.status !== "cancelled" && c.status !== "completed") {
     actions.push('<button class="secondary" data-complete="' + c.id + '">Mark completed</button>');
     actions.push('<button class="danger" data-cancel="' + c.id + '">Cancel</button>');
