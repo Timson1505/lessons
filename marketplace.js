@@ -145,7 +145,7 @@ async function initTeacherDashboard(){
  $('mp-teacher-status').textContent='Marketplace status: '+t.status+(t.is_published?' · Published':' · Not published')+(t.is_verified?' · Verified':'');
  ['full_name','country','city','headline','biography','introduction','teaching_philosophy','timezone','years_experience'].forEach(k=>{const el=$('mp-teacher-'+k);if(el)el.value=t[k]??'';});
  $('mp-teacher-online').checked=t.online_lessons;$('mp-teacher-inperson').checked=t.in_person_lessons;$('mp-teacher-accepting').checked=t.accepting_new_students;
- const [subjects,packages,availability,quals]=await Promise.all([
+ const [subjects,packages,availability,quals,experience,blocked]=await Promise.all([
   client().from('marketplace_teacher_subjects').select('*').eq('teacher_profile_id',t.id),
   client().from('marketplace_lesson_packages').select('*').eq('teacher_profile_id',t.id).order('created_at',{ascending:false}),
   client().from('marketplace_availability').select('*').eq('teacher_profile_id',t.id).order('day_of_week'),
@@ -219,6 +219,12 @@ async function initFavorites(){
   const t=row.marketplace_teacher_profiles;if(!t)return '';
   return teacherCard(t);
  }).join('')||'<div class="mp-empty">You have not saved any teachers yet. Browse the directory and add teachers to Favorites.</div>';
+ host.querySelectorAll('.mp-card').forEach((card,i)=>{
+  const row=(data||[])[i],actions=card.querySelector('.mp-card-actions');if(!row||!actions)return;
+  const remove=document.createElement('button');remove.type='button';remove.className='mp-button';remove.textContent='Remove from Favorites';
+  remove.addEventListener('click',async()=>{const {error}=await client().from('marketplace_favorites').delete().eq('student_id',p.id).eq('teacher_profile_id',row.marketplace_teacher_profiles.id);if(error)alert(error.message);else card.remove();});
+  actions.append(remove);
+ });
 }
 
 async function initAdmin(){
