@@ -358,6 +358,8 @@ begin
   select * into v_package from public.marketplace_lesson_packages
     where id=p_package_id and teacher_profile_id=p_teacher_profile_id and is_active;
   if not found then raise exception 'The selected lesson package is unavailable'; end if;
+  if v_package.lesson_type<>'individual' then raise exception 'Group lesson bookings are not enabled yet'; end if;
+  if v_package.lesson_format not in (p_lesson_format,'either') then raise exception 'The selected package does not support this lesson format'; end if;
   if p_lesson_format not in ('online','in_person') then raise exception 'Invalid lesson format'; end if;
   if p_lesson_format='online' and not v_teacher.online_lessons then raise exception 'This teacher does not offer online lessons'; end if;
   if p_lesson_format='in_person' and not v_teacher.in_person_lessons then raise exception 'This teacher does not offer in-person lessons'; end if;
