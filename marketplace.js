@@ -123,12 +123,12 @@ function zonedLocalToUtc(local,timezone){
 }
 async function initPublicProfile(){
  const slug=new URLSearchParams(location.search).get('slug');if(!slug){$('profile-root').innerHTML='<div class="mp-empty">Teacher profile not specified.</div>';return;}
- const {data:t,error}=await client().from('marketplace_teacher_profiles').select('*').eq('slug',slug).eq('status','approved').eq('is_published',true).maybeSingle();
+ const {data:t,error}=await client().from('marketplace_teacher_profiles').select('id,slug,full_name,avatar_url,country,city,headline,biography,introduction,teaching_philosophy,languages,years_experience,timezone,online_lessons,in_person_lessons,accepting_new_students,status,is_published,is_verified,is_featured,completed_lessons_count,created_at,updated_at').eq('slug',slug).eq('status','approved').eq('is_published',true).maybeSingle();
  if(error)throw error;if(!t){$('profile-root').innerHTML='<div class="mp-empty">This teacher profile is not available.</div>';return;}
  const [subjects,packages,quals,exp,reviews,availability,sessionInfo]=await Promise.all([
   client().from('marketplace_teacher_subjects').select('*').eq('teacher_profile_id',t.id),
   client().from('marketplace_lesson_packages').select('*').eq('teacher_profile_id',t.id).eq('is_active',true).order('price'),
-  client().from('marketplace_teacher_qualifications').select('*').eq('teacher_profile_id',t.id).eq('is_public',true),
+  client().from('marketplace_teacher_qualifications').select('id,teacher_profile_id,institution,degree,specialization,is_public,created_at').eq('teacher_profile_id',t.id).eq('is_public',true),
   client().from('marketplace_teacher_experience').select('*').eq('teacher_profile_id',t.id).eq('is_public',true),
   client().from('marketplace_reviews').select('overall_rating,teaching_quality,communication,punctuality,feedback,teacher_response,created_at').eq('teacher_profile_id',t.id).eq('moderation_status','published').order('created_at',{ascending:false}).limit(30),
   client().from('marketplace_availability').select('*').eq('teacher_profile_id',t.id).eq('is_active',true).order('day_of_week'),
