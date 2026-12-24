@@ -39,9 +39,12 @@ async function loadDirectory(){
  if(min||max||currency)select=select.replace('marketplace_lesson_packages(','marketplace_lesson_packages!inner(');
  let query=client().from('marketplace_teacher_profiles').select(select,{count:'exact'}).eq('status','approved').eq('is_published',true);
  if(q){
-  const {data:qualificationMatches,error:qualificationError}=await client().from('marketplace_teacher_qualifications').select('teacher_profile_id').or('institution.ilike.%'+q+'%,degree.ilike.%'+q+'%');
-  if(qualificationError)throw qualificationError;
-  const ids=[...new Set((qualificationMatches||[]).map(x=>x.teacher_profile_id))];
+  const [qualificationMatches,subjectMatches]=await Promise.all([
+   client().from('marketplace_teacher_qualifications').select('teacher_profile_id').or('institution.ilike.%'+q+'%,degree.ilike.%'+q+'%'),
+   client().from('marketplace_teacher_subjects').select('teacher_profile_id').ilike('subject_name','%'+q+'%')
+  ]);
+  if(qualificationMatches.error)throw qualificationMatches.error;if(subjectMatches.error)throw subjectMatches.error;
+  const ids=[...new Set([...(qualificationMatches.data||[]),...(subjectMatches.data||[])].map(x=>x.teacher_profile_id))];
   const searchTerms='full_name.ilike.%'+q+'%,headline.ilike.%'+q+'%,biography.ilike.%'+q+'%'+(ids.length?',id.in.('+ids.join(',')+')':'');
   query=query.or(searchTerms);
  }
