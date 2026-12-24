@@ -99,7 +99,8 @@ async function send(e){
  try{
   if(creating){
    const targets=selectedIds();if(!targets.length)throw Error('Choose at least one recipient.');
-   if(profile.role==='student'&&targets.length!==1)throw Error('Students can send one private message at a time.');\n   if(targets.some(id=>!recipientMap.has(id)))throw Error('One or more selected recipients are no longer available. Refresh and try again.');
+   if(profile.role==='student'&&targets.length!==1)throw Error('Students can send one private message at a time.');
+   if(targets.some(id=>!recipientMap.has(id)))throw Error('One or more selected recipients are no longer available. Refresh and try again.');
    const subject=$('message-subject').value.trim()||'General question';
    const {data:created,error}=await db.from('message_conversations').insert(targets.map(recipient_id=>({user_id:user.id,recipient_id,subject}))).select('id,recipient_id,user_id,subject,created_at,updated_at');
    if(error)throw error;
