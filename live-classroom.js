@@ -39,7 +39,7 @@ async function loadPeople() {
     state.students = (data || []).filter(x => x.role === "student");
     state.teachers = (data || []).filter(x => x.role === "teacher");
     $("lc-teacher-picker").hidden = false;
-    $("lc-teacher-select").innerHTML = state.teachers.map(x => '<option value="' + escapeHtml(x.id) + '">' + escapeHtml(x.name || "Teacher") + '</option>').join("");
+    $("lc-teacher-select").innerHTML = '<option value="' + escapeHtml(state.user.id) + '">Myself — Administrator</option>' + state.teachers.map(x => '<option value="' + escapeHtml(x.id) + '">' + escapeHtml(x.name || "Teacher") + '</option>').join("");
   }
   $("lc-student-options").innerHTML = state.students.length
     ? state.students.map(s => '<label class="lc-student-option"><input type="checkbox" name="student_ids" value="' + escapeHtml(s.id) + '"><span>' + escapeHtml(s.name || "Student") + '</span></label>').join("")
