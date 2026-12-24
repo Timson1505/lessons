@@ -162,8 +162,9 @@ async function initTeacherDashboard(){
   client().from('marketplace_availability').select('*').eq('teacher_profile_id',t.id).order('day_of_week'),
   client().from('marketplace_teacher_qualifications').select('*').eq('teacher_profile_id',t.id),
   client().from('marketplace_teacher_experience').select('*').eq('teacher_profile_id',t.id),
-  client().from('marketplace_blocked_dates').select('*').eq('teacher_profile_id',t.id).order('blocked_date')
- ]);for(const r of [subjects,packages,availability,quals,experience,blocked])if(r.error)throw r.error;
+  client().from('marketplace_blocked_dates').select('*').eq('teacher_profile_id',t.id).order('blocked_date'),
+  client().from('marketplace_reviews').select('id,overall_rating,feedback,teacher_response,created_at').eq('teacher_profile_id',t.id).order('created_at',{ascending:false})
+ ]);for(const r of [subjects,packages,availability,quals,experience,blocked,reviews])if(r.error)throw r.error;
  function renderLists(){
   $('mp-subject-list').innerHTML=(subjects.data||[]).map(s=>'<div class="mp-list-item"><strong>'+esc(s.subject_name)+'</strong> · '+esc((s.teaching_levels||[]).join(', '))+' <button class="mp-button" data-delete-subject="'+s.id+'">Remove</button></div>').join('')||'<p class="mp-muted">No subjects added.</p>';
   $('mp-package-list').innerHTML=(packages.data||[]).map(x=>'<div class="mp-list-item"><strong>'+esc(x.title)+'</strong> · '+money(x.price,x.currency)+' · '+x.duration_minutes+' min <button class="mp-button" data-delete-package="'+x.id+'">Remove</button></div>').join('')||'<p class="mp-muted">No packages added.</p>';
@@ -171,12 +172,14 @@ async function initTeacherDashboard(){
   $('mp-qualification-list').innerHTML=(quals.data||[]).map(q=>'<div class="mp-list-item"><strong>'+esc(q.degree)+'</strong> · '+esc(q.institution)+' <button class="mp-button" data-delete-qualification="'+q.id+'">Remove</button></div>').join('')||'<p class="mp-muted">No qualifications added.</p>';
   $('mp-experience-list').innerHTML=(experience.data||[]).map(x=>'<div class="mp-list-item"><strong>'+esc(x.position)+'</strong> · '+esc(x.employer)+' <button class="mp-button" data-delete-experience="'+x.id+'">Remove</button></div>').join('')||'<p class="mp-muted">No experience added.</p>';
   $('mp-blocked-list').innerHTML=(blocked.data||[]).map(x=>'<div class="mp-list-item"><strong>'+esc(x.blocked_date)+'</strong> · '+esc(x.reason||'Unavailable')+' <button class="mp-button" data-delete-block="'+x.id+'">Remove</button></div>').join('')||'<p class="mp-muted">No blocked dates.</p>';
+  $('mp-teacher-reviews').innerHTML=(reviews.data||[]).map(r=>'<article class="mp-list-item"><strong>★ '+r.overall_rating+'/5</strong><p>'+esc(r.feedback)+'</p><textarea data-review-response="'+r.id+'" maxlength="2000" placeholder="Write a public response">'+esc(r.teacher_response||'')+'</textarea><button class="mp-button" data-save-review="'+r.id+'">Save response</button></article>').join('')||'<p class="mp-muted">No student reviews yet.</p>';
   document.querySelectorAll('[data-delete-subject]').forEach(b=>b.onclick=()=>removeRow('marketplace_teacher_subjects',b.dataset.deleteSubject));
   document.querySelectorAll('[data-delete-package]').forEach(b=>b.onclick=()=>removeRow('marketplace_lesson_packages',b.dataset.deletePackage));
   document.querySelectorAll('[data-delete-availability]').forEach(b=>b.onclick=()=>removeRow('marketplace_availability',b.dataset.deleteAvailability));
   document.querySelectorAll('[data-delete-qualification]').forEach(b=>b.onclick=()=>removeRow('marketplace_teacher_qualifications',b.dataset.deleteQualification));
   document.querySelectorAll('[data-delete-experience]').forEach(b=>b.onclick=()=>removeRow('marketplace_teacher_experience',b.dataset.deleteExperience));
   document.querySelectorAll('[data-delete-block]').forEach(b=>b.onclick=()=>removeRow('marketplace_blocked_dates',b.dataset.deleteBlock));
+  document.querySelectorAll('[data-save-review]').forEach(b=>b.onclick=async()=>{const response=document.querySelector('[data-review-response="'+b.dataset.saveReview+'"]')?.value||'';const {error}=await client().from('marketplace_reviews').update({teacher_response:response.trim()||null}).eq('id',b.dataset.saveReview);if(error)alert(error.message);else alert('Your response has been saved.');});
  }
  async function removeRow(table,id){if(!confirm('Remove this item?'))return;const {error}=await client().from(table).delete().eq('id',id);if(error)throw error;location.reload();}
 
