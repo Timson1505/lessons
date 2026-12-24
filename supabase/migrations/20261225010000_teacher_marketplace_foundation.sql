@@ -479,6 +479,9 @@ begin
     values(v_teacher_user,'booking:'||new.id::text||':pending:teacher','booking_request','New lesson request',
       'A student has requested a lesson. Review the booking in My Teaching Profile.','booking',new.id)
     on conflict(event_key) do nothing;
+    insert into public.marketplace_payments(booking_id,payer_id,amount,currency,status)
+    values(new.id,new.student_id,new.price,new.currency,'unpaid')
+    on conflict(booking_id) do nothing;
   elsif new.status is distinct from old.status then
     if new.status='confirmed' and new.lesson_format='online' and new.live_class_id is null then
       insert into public.live_classes(
