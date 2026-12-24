@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Language Examinations | Timson's English Lessons</title>
+<link rel="icon" href="timson_icon.png"><link rel="stylesheet" href="roles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="exams.css?v=20261217-1">
+<script defer src="exams.js?v=20261217-1"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html">Timson's <span>English Lessons</span></a><div class="top-actions"><span id="user-label" class="session-email"></span><button id="logout" class="button button-light" type="button">Log out</button></div></header>
+<main class="exam-shell">
+<section class="exam-hero"><div><p class="eyebrow">TIMSON'S · ASSESSMENT CENTRE</p><h1>Language examinations</h1><p>Choose your language, level and one of three equivalent examination versions.</p></div><a class="button button-light" href="student.html">My dashboard</a></section>
+<section id="auth-panel" class="exam-panel hidden"><h2>Sign in required</h2><p>Please sign in to access your examinations.</p><a class="button button-primary" href="account.html#signin">Sign in</a></section>
+<section id="catalog-panel" class="exam-panel hidden">
+<div class="exam-filters">
+<label>Language<select id="language"><option value="English">English</option><option value="French">Français</option></select></label>
+<label>Level<select id="level"></select></label>
+</div>
+<div class="section-title"><div><p class="eyebrow">SELECT A VERSION</p><h2 id="selection-heading">Choose your examination</h2><p id="level-description" class="muted">Three equivalent versions. Each version contains Grammar, Reading, Writing and Speaking.</p></div></div>
+<div id="version-list" class="version-grid"></div><p id="catalog-status" class="status" role="status"></p>
+</section>
+<section id="test-panel" class="exam-panel hidden">
+<div class="test-toolbar"><div><p class="eyebrow" id="test-meta"></p><h2 id="test-title"></h2></div><button id="back-to-versions" class="button button-light" type="button">Back to versions</button></div>
+<div class="test-progress"><span id="progress-label">0 / 30 objective questions answered</span><div><span id="progress-fill"></span></div></div>
+<div id="test-content"></div>
+<div class="submit-row"><p id="test-message" class="status" role="status"></p><button id="submit-test" class="button button-primary" type="button">Submit examination</button></div>
+</section>
+<section id="result-panel" class="exam-panel hidden"><p class="eyebrow">EXAMINATION SUBMITTED</p><h2>Your objective results</h2><div id="result-summary"></div><p>Writing and Speaking remain pending until your teacher reviews them.</p><button id="result-back" class="button button-primary" type="button">Return to examinations</button></section>
+<section id="history-panel" class="exam-panel hidden"><p class="eyebrow">STUDENT RECORD</p><h2>My examination history</h2><div id="exam-history-list"></div></section>
+<section id="teacher-panel" class="exam-panel hidden"><div class="section-title"><div><p class="eyebrow">TEACHER WORKSPACE</p><h2>Submissions awaiting assessment</h2><p class="muted">Only submissions from your connected students are shown.</p></div><button id="refresh-submissions" class="button button-light" type="button">Refresh</button></div><div id="submission-list"></div></section>
+<section id="admin-panel" class="exam-panel hidden"><p class="eyebrow">ADMINISTRATION</p><h2>Examination content manager</h2><div class="admin-list-heading"><h3>Existing examination versions</h3><button id="refresh-exams" class="button button-light" type="button">Refresh list</button></div><div id="admin-exam-list"></div><p class="muted">Import a complete version as JSON. The server validates all 40 items and stores answer keys separately from student-visible content.</p>
+<div class="admin-import-grid"><label>Language<select id="admin-language"><option>English</option><option>French</option></select></label><label>Level<input id="admin-level" placeholder="e.g. Beginner-1 or French-A1"></label><label>Version<select id="admin-version"><option>A</option><option>B</option><option>C</option></select></label><label>Title<input id="admin-title" placeholder="Examination title"></label></div>
+<label class="json-label">Student-visible content JSON<textarea id="admin-content" rows="12" spellcheck="false" placeholder='{"grammar":[],"reading":{"title":"","passage":"","questions":[]},"writingThemes":[],"speakingThemes":[]}'></textarea></label>
+<label class="json-label">Private answer keys JSON<textarea id="admin-keys" rows="6" spellcheck="false" placeholder='{"grammar":{"g1":0},"reading":{"r1":1}}'></textarea></label>
+<label class="publish-check"><input id="admin-publish" type="checkbox"> Publish this version immediately after validation</label>
+<button id="save-exam" class="button button-primary" type="button">Save examination version</button><p id="admin-status" class="status" role="status"></p>
+</section>
+<footer class="exam-footer"><a href="teacher.html">Teacher dashboard</a><a href="admin.html">Admin dashboard</a><a href="index.html">Home</a></footer>
+</main>
+</body></html>

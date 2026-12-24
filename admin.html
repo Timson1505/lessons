@@ -53,10 +53,10 @@
 
 </style>
 <script defer src="schedule.js?v=20261110-calendar1"></script>
-</head>
+<style>.exam-shortcut{display:flex;justify-content:flex-end;margin:12px 0 18px}.exam-shortcut .button{display:inline-flex;align-items:center;text-decoration:none;background:#4148b8;color:#fff;padding:11px 16px;border-radius:10px;font-weight:750}@media(max-width:600px){.exam-shortcut{justify-content:stretch}.exam-shortcut .button{justify-content:center;width:100%}}</style></head>
 <body data-required-role="admin">
   <header class="topbar"><a class="brand" href="index.html">Timson's <span>English Lessons</span></a><div class="top-actions"><div class="account-identity" id="account-identity"><img id="account-identity-photo" src="https://placehold.co/80x80?text=User" alt="Profile photo"><span id="account-identity-name">My account</span></div><span id="session-email" class="session-email"></span><button id="logout-btn" class="button button-light hidden" type="button">Log out</button></div></header>
-  <main class="admin-layout">
+  <main class="admin-layout"><nav class="exam-shortcut" aria-label="Admin tools"><a class="button button-primary" href="exams.html">Examination management →</a></nav>
     
     <section id="auth-panel" class="panel auth-panel"><div class="auth-brand"><span class="sidebar-mark">T</span><h2>Admin sign in</h2></div><h2>Sign in</h2><p class="muted">Use the administrator account assigned in Supabase.</p><form id="login-form"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required placeholder="you@example.com"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Your password"><button class="button button-primary" type="submit">Sign in securely</button><p id="auth-message" class="message" role="status"></p></form></section>
     <section id="dashboard-panel" class="admin-workspace hidden">
