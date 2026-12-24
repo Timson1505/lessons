@@ -21,7 +21,7 @@ async function loadNotifications(){
  if(error)throw error;const rows=data||[],unread=rows.filter(x=>!x.read_at).length,button=$('mp-notifications-toggle'),panel=$('mp-notifications-panel');if(!button||!panel)return;
  button.textContent='Notifications'+(unread?' ('+unread+')':'');
  panel.innerHTML=rows.map(n=>'<article class="mp-notice-item"><strong>'+esc(n.title)+'</strong><p>'+esc(n.message)+'</p><small>'+dateTime(n.created_at)+'</small>'+(n.read_at?'':' <button type="button" class="mp-button" data-read-notice="'+n.id+'">Mark read</button>')+'</article>').join('')||'<p class="mp-muted">No notifications yet.</p>';
- button.addEventListener('click',()=>{panel.hidden=!panel.hidden;});
+ button.onclick=()=>{panel.hidden=!panel.hidden;};
  panel.querySelectorAll('[data-read-notice]').forEach(b=>b.addEventListener('click',async()=>{const {error}=await client().from('marketplace_notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.readNotice);if(error){alert(error.message);return;}await loadNotifications();panel.hidden=false;}));
 }
 function rating(t){const a=(t.marketplace_reviews||[]).filter(r=>r.moderation_status==='published').map(r=>Number(r.overall_rating));return a.length?{avg:a.reduce((x,y)=>x+y,0)/a.length,count:a.length}:{avg:0,count:0};}
@@ -156,6 +156,7 @@ async function initPublicProfile(){
 }
 async function initApplication(){
  const p=await identity(['teacher','student']);
+ if($('mp-app-email'))$('mp-app-email').textContent='Application account: '+(session?.user?.email||'Email not available');
  const {data:apps,error}=await client().from('marketplace_applications').select('id,status,admin_note,created_at').eq('applicant_id',p.id).order('created_at',{ascending:false}).limit(5);if(error)throw error;
  $('application-history').innerHTML=(apps||[]).map(a=>'<div class="mp-list-item"><strong>'+esc(a.status.replace('_',' '))+'</strong><p class="mp-muted">'+dateTime(a.created_at)+'</p>'+(a.admin_note?'<p>'+esc(a.admin_note)+'</p>':'')+'</div>').join('')||'<p class="mp-muted">No application submitted yet.</p>';
  $('application-form').addEventListener('submit',async e=>{e.preventDefault();try{
