@@ -421,11 +421,12 @@ declare
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
   if p_status not in ('confirmed','rejected','cancelled','completed','no_show') then raise exception 'Invalid booking status'; end if;
-  select b.*, t.user_id into v_booking, v_teacher_user
+  select b into v_booking
   from public.marketplace_bookings b
-  join public.marketplace_teacher_profiles t on t.id=b.teacher_profile_id
-  where b.id=p_booking_id for update of b;
+  where b.id=p_booking_id for update;
   if not found then raise exception 'Booking not found'; end if;
+  select t.user_id into v_teacher_user
+  from public.marketplace_teacher_profiles t where t.id=v_booking.teacher_profile_id;
   if not public.is_admin() and auth.uid()<>v_teacher_user and auth.uid()<>v_booking.student_id then
     raise exception 'You are not authorized to manage this booking';
   end if;
