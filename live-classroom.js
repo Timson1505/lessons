@@ -23,7 +23,7 @@ function classStatus(c) {
   const now = Date.now(), start = new Date(c.scheduled_start).getTime(), end = new Date(c.scheduled_end).getTime();
   if (c.status === "live" || (now >= start && now <= end && c.status === "live")) return "live";
   if (now > end) return "missed";
-  if (now >= start - 15 * 60_000) return "starting soon";
+  if (now >= start - 10 * 60_000) return "starting soon";
   return "scheduled";
 }
 function canManage(c) { return state.profile?.role === "admin" || (state.profile?.role === "teacher" && c.teacher_id === state.user.id); }
@@ -97,6 +97,16 @@ async function createClass(event) {
     message("Choose a start time at least two minutes in the future.", true); return;
   }
   const end = new Date(start.getTime() + Number(values.get("duration")) * 60_000);
+  const studentIds = values.getAll("student_ids").filter(Boolean);
+  if (values.get("class_type") === "individual" && studentIds.length > 1) {
+    message("An individual lesson can have only one invited student.", true); return;
+  }
+  const { data: conflicts, error: conflictError } = await db.from("live_classes")
+    .select("id,title,scheduled_start,scheduled_end")
+    .eq("teacher_id", teacherId).in("status", ["scheduled","live"]);
+  if (conflictError) { message(conflictError.message, true); return; }
+  const overlap = (conflicts || []).find(x => start < new Date(x.scheduled_end) && end > new Date(x.scheduled_start));
+  if (overlap) { message("This teacher already has a class during that time: " + overlap.title, true); return; }
   const button = form.querySelector('button[type="submit"]');
   button.disabled = true; button.textContent = "Scheduling…";
   try {
@@ -108,7 +118,6 @@ async function createClass(event) {
       timezone: String(values.get("timezone") || "UTC"), max_participants: Number(values.get("max_participants") || 10),
     }).select("*").single();
     if (error) throw error;
-    const studentIds = values.getAll("student_ids").filter(Boolean);
     if (studentIds.length) {
       const { error: inviteError } = await db.from("live_class_participants").insert(studentIds.map(user_id => ({
         class_id: created.id, user_id, invited_by: state.user.id, invitation_status: "invited",
