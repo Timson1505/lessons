@@ -36,7 +36,15 @@ begin
     end if;
   end if;
   if v_booking.status not in ('pending','confirmed') then raise exception 'This booking can no longer be changed'; end if;
-  if v_booking.status='pending' and p_status in ('completed','no_show') then raise exception 'A pending booking cannot be completed'; end if;
+  if p_status in ('confirmed','rejected') and v_booking.status<>'pending' then
+    raise exception 'Only pending requests can be accepted or rejected';
+  end if;
+  if p_status in ('completed','no_show') and v_booking.status<>'confirmed' then
+    raise exception 'Only confirmed lessons can be completed or marked no-show';
+  end if;
+  if p_status='confirmed' and v_booking.starts_at<=now() then
+    raise exception 'A lesson that has already started cannot be confirmed';
+  end if;
   update public.marketplace_bookings
     set status=p_status,status_note=left(coalesce(p_note,''),1000),updated_at=now()
     where id=p_booking_id;
