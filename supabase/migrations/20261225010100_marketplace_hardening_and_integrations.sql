@@ -58,6 +58,7 @@ begin
     or char_length(btrim(v_profile.headline))<5
     or char_length(btrim(v_profile.biography))<40
   ) then raise exception 'Add a subject, an active lesson package, a professional headline and a biography before publishing'; end if;
+  perform set_config('app.marketplace_publish','on',true);
   update public.marketplace_teacher_profiles set is_published=p_publish,updated_at=now() where id=v_profile.id;
   return v_profile.id;
 end $$;
