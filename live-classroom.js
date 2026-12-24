@@ -21,7 +21,7 @@ function fmt(date) { return new Date(date).toLocaleString(undefined, { dateStyle
 function classStatus(c) {
   if (c.status === "cancelled" || c.status === "completed" || c.status === "missed") return c.status;
   const now = Date.now(), start = new Date(c.scheduled_start).getTime(), end = new Date(c.scheduled_end).getTime();
-  if (c.status === "live" || (now >= start && now <= end && c.status === "live")) return "live";
+  if (c.status === "live") return now > end + 15 * 60_000 ? "completed" : "live";
   if (now > end) return "missed";
   if (now >= start - 10 * 60_000) return "starting soon";
   return "scheduled";
@@ -52,9 +52,9 @@ function renderClass(c) {
   const actions = [];
   const now = Date.now(), startAt = new Date(c.scheduled_start).getTime(), endAt = new Date(c.scheduled_end).getTime();
   const joinOpens = state.profile.role === "admin" ? startAt - 30 * 60_000 : startAt - (state.profile.role === "teacher" ? 30 : 10) * 60_000;
-  const joinAllowed = !["cancelled","completed","missed"].includes(status) && now >= joinOpens && now <= endAt + 15 * 60_000;
+  const joinAllowed = !["cancelled","completed","missed"].includes(status) && (state.profile.role === "admin" || (now >= joinOpens && now <= endAt + 15 * 60_000));
   if (joinAllowed) actions.push('<button data-join="' + c.id + '">Join classroom</button>');
-  if (manager && c.status !== "cancelled" && c.status !== "completed") {
+  if (manager && status !== "cancelled" && status !== "completed" && status !== "missed") {
     actions.push('<button class="secondary" data-complete="' + c.id + '">Mark completed</button>');
     actions.push('<button class="danger" data-cancel="' + c.id + '">Cancel</button>');
   }
