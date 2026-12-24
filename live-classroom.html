@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Classroom | Timson's Educational Ecosystem</title>
+  <link rel="icon" href="timson_icon.png">
+  <link rel="stylesheet" href="roles.css?v=20261104-account-identity">
+  <link rel="stylesheet" href="live-classroom.css?v=20261224-foundation1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="live-classroom.js?v=20261224-foundation1"></script>
+</head>
+<body class="live-classroom-page">
+  <header class="topbar">
+    <a class="brand" href="index.html">Timson's <span>Educational Ecosystem</span></a>
+    <div class="top-actions"><a class="button button-light" id="dashboard-back" href="index.html">Back to dashboard</a></div>
+  </header>
+  <main class="lc-shell">
+    <section class="lc-hero">
+      <div><p class="eyebrow">TIMSON'S — LEARN TOGETHER</p><h1>Live Classroom</h1><p>Schedule lessons, meet online and keep class activity connected to your learning space.</p></div>
+      <div class="lc-role" id="lc-role">Checking account…</div>
+    </section>
+    <p class="lc-message" id="lc-message" role="status" aria-live="polite"></p>
+    <section class="lc-layout">
+      <aside class="lc-sidebar">
+        <div class="lc-panel">
+          <h2>Classroom menu</h2>
+          <a href="#lc-upcoming">Upcoming classes</a>
+          <a href="#lc-create" id="lc-create-link">Create a class</a>
+          <a href="#lc-history">Class history</a>
+          <a href="#lc-help">Technical help</a>
+        </div>
+        <div class="lc-panel lc-next">
+          <span class="lc-kicker">NEXT CLASS</span>
+          <strong id="lc-next-title">No upcoming class</strong>
+          <span id="lc-next-time">Your next scheduled class will appear here.</span>
+          <span id="lc-next-countdown"></span>
+        </div>
+      </aside>
+      <div class="lc-main">
+        <section class="lc-panel" id="lc-create" hidden>
+          <div class="lc-section-heading"><div><span class="lc-kicker">TEACHING TOOLS</span><h2>Create a class</h2></div></div>
+          <form id="lc-create-form" class="lc-form">
+            <label>Class title<input name="title" maxlength="160" required placeholder="e.g. Intermediate English — Present Perfect"></label>
+            <label>Subject<select name="subject" required><option>English</option><option>French</option><option>Mathematics</option><option>Biology</option><option>Chemistry</option></select></label>
+            <label>Educational level<input name="level" maxlength="80" required placeholder="e.g. Intermediate, A2, Grade 8"></label>
+            <label>Class type<select name="class_type"><option value="individual">Individual lesson</option><option value="group">Group lesson</option><option value="open_group">Open group (invited participants only)</option><option value="trial">Trial lesson</option></select></label>
+            <label>Start date and time<input name="scheduled_start" type="datetime-local" required></label>
+            <label>Duration<select name="duration"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>60 minutes</option><option value="90">90 minutes</option><option value="120">120 minutes</option></select></label>
+            <label class="lc-wide">Time zone<input name="timezone" id="lc-timezone" readonly></label>
+            <label class="lc-wide">Description<textarea name="description" rows="3" maxlength="4000" placeholder="Lesson objectives and preparation…"></textarea></label>
+            <label id="lc-teacher-picker" hidden>Teacher<select name="teacher_id" id="lc-teacher-select"></select></label>
+            <fieldset class="lc-wide"><legend>Invite students</legend><div id="lc-student-options" class="lc-student-options"><p class="muted">Loading your connected students…</p></div></fieldset>
+            <label>Maximum participants<input name="max_participants" type="number" min="2" max="50" value="10"></label>
+            <button class="button button-primary lc-wide" type="submit">Schedule classroom</button>
+          </form>
+        </section>
+        <section class="lc-panel" id="lc-upcoming">
+          <div class="lc-section-heading"><div><span class="lc-kicker">YOUR TIMETABLE</span><h2>Upcoming and active classes</h2></div><button class="button button-light" id="lc-refresh" type="button">Refresh</button></div>
+          <div id="lc-class-list" class="lc-class-list"><p class="muted">Loading classes…</p></div>
+        </section>
+        <section class="lc-panel" id="lc-history">
+          <span class="lc-kicker">PREVIOUS SESSIONS</span><h2>Class history</h2><div id="lc-history-list" class="lc-class-list"><p class="muted">Completed classes will appear here.</p></div>
+        </section>
+        <section class="lc-panel" id="lc-help">
+          <span class="lc-kicker">SUPPORT</span><h2>Before joining</h2>
+          <ul class="lc-help-list"><li>Allow camera and microphone access in your browser.</li><li>Use headphones to reduce audio feedback.</li><li>Use a stable internet connection and keep this tab open during the lesson.</li><li>Screen sharing requires a secure HTTPS connection and browser permission.</li></ul>
+          <p class="lc-muted">Video access becomes available after the administrator configures the LiveKit service credentials.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <div class="lc-room" id="lc-room" hidden>
+    <header class="lc-room-header"><div><span class="lc-kicker">LIVE SESSION</span><h2 id="lc-room-title">Classroom</h2></div><div class="lc-room-status" id="lc-room-status">Connecting…</div><button class="lc-room-close" id="lc-room-close" type="button" aria-label="Close classroom">×</button></header>
+    <div class="lc-room-body">
+      <div class="lc-stage"><div class="lc-video-grid" id="lc-video-grid"><div class="lc-video-placeholder">Waiting for participants…</div></div></div>
+      <aside class="lc-chat-panel"><div class="lc-chat-heading"><h3>Class chat</h3><span id="lc-chat-count">0 messages</span></div><div id="lc-chat-messages" class="lc-chat-messages"></div><form id="lc-chat-form" class="lc-chat-form"><input name="message" maxlength="3000" placeholder="Write a message…" autocomplete="off" required><button type="submit" aria-label="Send message">Send</button></form></aside>
+    </div>
+    <footer class="lc-toolbar">
+      <button id="lc-mic" type="button">Turn microphone off</button>
+      <button id="lc-camera" type="button">Turn camera off</button>
+      <button id="lc-share" type="button">Share screen</button>
+      <button id="lc-leave" class="danger" type="button">Leave classroom</button>
+    </footer>
+  </div>
+  <script src="music-launcher.js?v=20261219-iconprofile2"></script>
+</body>
+</html>
