@@ -54,9 +54,9 @@ function renderClass(c) {
   const joinOpens = state.profile.role === "admin" ? startAt - 30 * 60_000 : startAt - (state.profile.role === "teacher" ? 30 : 10) * 60_000;
   const joinAllowed = !["cancelled","completed","missed"].includes(status) && (state.profile.role === "admin" || (now >= joinOpens && now <= endAt + 15 * 60_000));
   if (joinAllowed) actions.push('<button data-join="' + c.id + '">Join classroom</button>');
-  if (manager && status !== "cancelled" && status !== "completed" && status !== "missed") {
-    actions.push('<button class="secondary" data-complete="' + c.id + '">Mark completed</button>');
-    actions.push('<button class="danger" data-cancel="' + c.id + '">Cancel</button>');
+  if (manager && c.status !== "cancelled" && c.status !== "completed" && c.status !== "missed") {
+    if (c.status === "live" || status !== "missed") actions.push('<button class="secondary" data-complete="' + c.id + '">Mark completed</button>');
+    if (status !== "completed" && status !== "missed") actions.push('<button class="danger" data-cancel="' + c.id + '">Cancel</button>');
   }
   return '<article class="lc-class-card"><div><h3>' + escapeHtml(c.title) + '</h3><div class="lc-class-meta">' +
     escapeHtml(c.subject) + ' · ' + escapeHtml(c.level) + ' · ' + escapeHtml(c.class_type.replaceAll("_"," ")) + '<br>' +
