@@ -94,6 +94,8 @@ create index live_classes_teacher_start_idx on public.live_classes(teacher_id,sc
 create index live_classes_status_start_idx on public.live_classes(status,scheduled_start);
 create index live_class_participants_user_idx on public.live_class_participants(user_id,class_id);
 create index live_class_attendance_user_idx on public.live_class_attendance(user_id,class_id);
+create index live_class_attendance_class_seen_idx on public.live_class_attendance(class_id,last_seen_at);
+create index live_class_materials_class_idx on public.live_class_materials(class_id);
 create index live_class_messages_class_created_idx on public.live_class_messages(class_id,created_at);
 create index live_class_assignments_class_idx on public.live_class_assignments(class_id,due_at);
 create index live_class_submissions_student_idx on public.live_class_submissions(student_id,submitted_at);
