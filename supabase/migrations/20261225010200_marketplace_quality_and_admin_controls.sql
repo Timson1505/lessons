@@ -56,3 +56,8 @@ revoke all on function public.marketplace_admin_moderate_review(uuid,text) from 
 grant execute on function public.marketplace_admin_moderate_review(uuid,text) to authenticated;
 revoke all on function public.marketplace_admin_review_report(uuid,text,text) from public,anon;
 grant execute on function public.marketplace_admin_review_report(uuid,text,text) to authenticated;
+
+-- Live Classroom subject labels remain data-driven for future marketplace subjects.
+alter table public.live_classes drop constraint if exists live_classes_subject_check;
+alter table public.live_classes add constraint live_classes_subject_check
+  check (char_length(btrim(subject)) between 2 and 80);
