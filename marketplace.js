@@ -179,7 +179,7 @@ async function initTeacherDashboard(){
   client().from('marketplace_teacher_subjects').select('*').eq('teacher_profile_id',t.id),
   client().from('marketplace_lesson_packages').select('*').eq('teacher_profile_id',t.id).order('created_at',{ascending:false}),
   client().from('marketplace_availability').select('*').eq('teacher_profile_id',t.id).order('day_of_week'),
-  client().from('marketplace_teacher_qualifications').select('*').eq('teacher_profile_id',t.id),
+  client().from('marketplace_teacher_qualifications').select('id,teacher_profile_id,institution,degree,specialization,is_public,created_at').eq('teacher_profile_id',t.id),
   client().from('marketplace_teacher_experience').select('*').eq('teacher_profile_id',t.id),
   client().from('marketplace_blocked_dates').select('*').eq('teacher_profile_id',t.id).order('blocked_date'),
   client().from('marketplace_reviews').select('id,overall_rating,feedback,teacher_response,created_at').eq('teacher_profile_id',t.id).order('created_at',{ascending:false}),
