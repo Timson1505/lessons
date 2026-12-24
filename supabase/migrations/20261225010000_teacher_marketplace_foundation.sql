@@ -290,7 +290,7 @@ returns trigger language plpgsql set search_path=public as $$
 begin
   if auth.uid() is not null and not public.is_admin() then
     if new.status is distinct from old.status
-      or new.is_published is distinct from old.is_published
+      or (new.is_published is distinct from old.is_published and current_setting('app.marketplace_publish',true) is distinct from 'on')
       or new.is_verified is distinct from old.is_verified
       or new.is_featured is distinct from old.is_featured
       or new.approved_by is distinct from old.approved_by
