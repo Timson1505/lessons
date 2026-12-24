@@ -49,7 +49,7 @@
             <label>Duration<select name="duration"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>60 minutes</option><option value="90">90 minutes</option><option value="120">120 minutes</option></select></label>
             <label class="lc-wide">Time zone<input name="timezone" id="lc-timezone" readonly></label>
             <label class="lc-wide">Description<textarea name="description" rows="3" maxlength="4000" placeholder="Lesson objectives and preparation…"></textarea></label>
-            <label id="lc-teacher-picker" hidden>Teacher<select name="teacher_id" id="lc-teacher-select"></select></label>
+            <label id="lc-teacher-picker" hidden>Class organizer<select name="teacher_id" id="lc-teacher-select"></select><small>As administrator, you can organise the class yourself or schedule it on behalf of a teacher.</small></label>
             <fieldset class="lc-wide"><legend>Invite students</legend><div id="lc-student-options" class="lc-student-options"><p class="muted">Loading your connected students…</p></div></fieldset>
             <label>Maximum participants<input name="max_participants" type="number" min="2" max="50" value="10"></label>
             <button class="button button-primary lc-wide" type="submit">Schedule classroom</button>
