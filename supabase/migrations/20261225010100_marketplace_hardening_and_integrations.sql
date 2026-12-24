@@ -119,21 +119,24 @@ create or replace function public.marketplace_record_paid_commission()
 returns trigger language plpgsql security definer set search_path=public as $$
 declare v_booking public.marketplace_bookings%rowtype;
 begin
-  if new.status='paid' and (tg_op='INSERT' or old.status is distinct from 'paid') then
-    select * into v_booking from public.marketplace_bookings where id=new.booking_id;
-    if not found then raise exception 'Payment booking not found'; end if;
-    insert into public.marketplace_commissions(
-      booking_id,teacher_profile_id,gross_amount,commission_rate,commission_amount,teacher_amount,currency,status
-    ) values(
-      v_booking.id,v_booking.teacher_profile_id,v_booking.price,v_booking.commission_rate,
-      v_booking.platform_commission,v_booking.teacher_earnings,v_booking.currency,'earned'
-    ) on conflict(booking_id) do update set status='earned';
+  if new.status='paid' then
+    if tg_op='INSERT' or old.status is distinct from 'paid' then
+      select * into v_booking from public.marketplace_bookings where id=new.booking_id;
+      if not found then raise exception 'Payment booking not found'; end if;
+      insert into public.marketplace_commissions(
+        booking_id,teacher_profile_id,gross_amount,commission_rate,commission_amount,teacher_amount,currency,status
+      ) values(
+        v_booking.id,v_booking.teacher_profile_id,v_booking.price,v_booking.commission_rate,
+        v_booking.platform_commission,v_booking.teacher_earnings,v_booking.currency,'earned'
+      ) on conflict(booking_id) do update set status='earned';
+    end if;
   elsif new.status in ('refunded','partially_refunded','disputed') then
     update public.marketplace_commissions set status='reversed'
     where booking_id=new.booking_id;
   end if;
   return new;
 end $$;
+
 drop trigger if exists marketplace_payment_commission on public.marketplace_payments;
 create trigger marketplace_payment_commission after insert or update on public.marketplace_payments
 for each row execute function public.marketplace_record_paid_commission();
