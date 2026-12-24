@@ -13,7 +13,16 @@ const dateTime=(v,tz)=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:
 let db=null,session=null,profile=null;
 function client(){if(!db){if(!window.supabase?.createClient)throw Error('Account service could not load. Refresh the page.');db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}return db;}
 async function identity(required){const {data:{session:s},error}=await client().auth.getSession();if(error)throw error;session=s;if(!s?.user){if(required)throw Error('Sign in to continue.');return null;}const {data:p,error:pe}=await client().from('profiles').select('id,name,role').eq('id',s.user.id).maybeSingle();if(pe)throw pe;if(!p)throw Error('Your account profile could not be found.');profile=p;if(required&&!required.includes(p.role))throw Error('This page is not available to your account role.');return p;}
-function headerLinks(){const nav=$('mp-nav');if(!nav)return;nav.innerHTML='<a href="marketplace.html">Find a Teacher</a><a href="become-a-teacher.html">Become a Teacher</a><a href="my-bookings.html">My Bookings</a><a href="account.html">My Cabinet</a>';}
+function headerLinks(){const nav=$('mp-nav');if(!nav)return;nav.innerHTML='<a href="marketplace.html">Find a Teacher</a><a href="become-a-teacher.html">Become a Teacher</a><a href="my-bookings.html">My Bookings</a><a href="account.html">My Cabinet</a><button class="mp-button" id="mp-notifications-toggle" type="button">Notifications</button><div id="mp-notifications-panel" class="mp-notice-panel" hidden></div>';}
+async function loadNotifications(){
+ const {data:{session:s}}=await client().auth.getSession();if(!s?.user)return;
+ const {data,error}=await client().from('marketplace_notifications').select('id,event_type,title,message,read_at,created_at,entity_type,entity_id').eq('user_id',s.user.id).order('created_at',{ascending:false}).limit(8);
+ if(error)throw error;const rows=data||[],unread=rows.filter(x=>!x.read_at).length,button=$('mp-notifications-toggle'),panel=$('mp-notifications-panel');if(!button||!panel)return;
+ button.textContent='Notifications'+(unread?' ('+unread+')':'');
+ panel.innerHTML=rows.map(n=>'<article class="mp-notice-item"><strong>'+esc(n.title)+'</strong><p>'+esc(n.message)+'</p><small>'+dateTime(n.created_at)+'</small>'+(n.read_at?'':' <button type="button" class="mp-button" data-read-notice="'+n.id+'">Mark read</button>')+'</article>').join('')||'<p class="mp-muted">No notifications yet.</p>';
+ button.addEventListener('click',()=>{panel.hidden=!panel.hidden;});
+ panel.querySelectorAll('[data-read-notice]').forEach(b=>b.addEventListener('click',async()=>{const {error}=await client().from('marketplace_notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.readNotice);if(error){alert(error.message);return;}await loadNotifications();panel.hidden=false;}));
+}
 function rating(t){const a=(t.marketplace_reviews||[]).filter(r=>r.moderation_status==='published').map(r=>Number(r.overall_rating));return a.length?{avg:a.reduce((x,y)=>x+y,0)/a.length,count:a.length}:{avg:0,count:0};}
 function subjectNames(t){return (t.marketplace_teacher_subjects||[]).map(s=>s.subject_name);}
 function priceSummary(t){const p=(t.marketplace_lesson_packages||[]).filter(x=>x.is_active);if(!p.length)return 'Pricing not set';const lows={};p.forEach(x=>{if(!lows[x.currency]||Number(x.price)<Number(lows[x.currency].price))lows[x.currency]=x;});return 'From '+Object.values(lows).map(x=>money(x.price,x.currency)+' / '+x.duration_minutes+' min').join(' · ');}
@@ -263,6 +272,7 @@ async function initAdmin(){
 }
 async function init(){
  headerLinks();
+ loadNotifications().catch(e=>console.warn('Marketplace notifications unavailable:',e.message));
  const page=document.body.dataset.marketplacePage;
  try{
   if(page==='directory')await initDirectory();
