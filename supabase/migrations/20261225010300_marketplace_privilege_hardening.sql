@@ -88,8 +88,6 @@ grant select(id,user_id,slug,full_name,avatar_url,country,city,headline,biograph
   on public.marketplace_teacher_profiles to authenticated;
 grant select(id,teacher_profile_id,institution,degree,specialization,is_public,created_at)
   on public.marketplace_teacher_qualifications to anon,authenticated;
-grant select(id,teacher_profile_id,institution,degree,specialization,is_public,created_at,certificate_path)
-  on public.marketplace_teacher_qualifications to authenticated;
 grant select(id,teacher_profile_id,overall_rating,teaching_quality,communication,punctuality,
   feedback,teacher_response,moderation_status,created_at,updated_at)
   on public.marketplace_reviews to anon;
