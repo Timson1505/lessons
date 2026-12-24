@@ -135,7 +135,7 @@ begin
   return new;
 end $$;
 drop trigger if exists marketplace_payment_commission on public.marketplace_payments;
-create trigger marketplace_payment_commission after insert or update of status on public.marketplace_payments
+create trigger marketplace_payment_commission after insert or update on public.marketplace_payments
 for each row execute function public.marketplace_record_paid_commission();
 
 revoke all on function public.marketplace_set_booking_status(uuid,text,text) from public,anon;
