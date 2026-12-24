@@ -186,6 +186,18 @@ async function initBookings(){
  document.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',async()=>{try{const {error}=await client().rpc('marketplace_set_booking_status',{p_booking_id:b.dataset.id,p_status:b.dataset.status,p_note:''});if(error)throw error;location.reload();}catch(err){alert(err.message);}}));
  document.querySelectorAll('[data-review]').forEach(b=>b.addEventListener('click',async()=>{const booking=(data||[]).find(x=>x.id===b.dataset.review);const overall=Number(prompt('Overall rating (1–5):','5'));if(!overall||overall<1||overall>5)return;const teaching=Number(prompt('Teaching quality (1–5):',String(overall))),communication=Number(prompt('Communication (1–5):',String(overall))),punctuality=Number(prompt('Punctuality (1–5):',String(overall))),feedback=prompt('Written feedback:','');const {error}=await client().from('marketplace_reviews').insert({booking_id:booking.id,teacher_profile_id:booking.teacher_profile_id,student_id:p.id,overall_rating:overall,teaching_quality:teaching,communication,punctuality,feedback:feedback||''});if(error)alert(error.message);else alert('Thank you. Your review has been submitted.');}));
 }
+
+async function initFavorites(){
+ const p=await identity(['student']);
+ const {data,error}=await client().from('marketplace_favorites').select('created_at,marketplace_teacher_profiles(id,slug,full_name,avatar_url,country,city,headline,biography,languages,years_experience,is_verified,is_featured,marketplace_teacher_subjects(subject_name,is_primary,teaching_levels),marketplace_lesson_packages(id,title,duration_minutes,price,currency,is_active),marketplace_reviews(overall_rating,moderation_status))').eq('student_id',p.id).order('created_at',{ascending:false});
+ if(error)throw error;
+ const host=$('favorite-list');if(!host)return;
+ host.innerHTML=(data||[]).map(row=>{
+  const t=row.marketplace_teacher_profiles;if(!t)return '';
+  return teacherCard(t).replace('<article class="mp-card">','<article class="mp-card"><div class="mp-small">Saved '+dateTime(row.created_at)+'</div>');
+ }).join('')||'<div class="mp-empty">You have not saved any teachers yet. Browse the directory and add teachers to Favorites.</div>';
+}
+
 async function initAdmin(){
  const p=await identity(['admin']);
  const [apps,teachers,bookings,settings]=await Promise.all([
@@ -216,6 +228,7 @@ async function init(){
   else if(page==='application')await initApplication();
   else if(page==='teacher')await initTeacherDashboard();
   else if(page==='bookings')await initBookings();
+  else if(page==='favorites')await initFavorites();
   else if(page==='admin')await initAdmin();
  }catch(e){console.error(e);const target=$('mp-global-status')||$('mp-directory-status')||$('application-status')||$('mp-teacher-profile-status')||$('mp-admin-status');if(target)msg(target,e.message,true);}
 }
