@@ -545,6 +545,11 @@ begin
     reviewed_by=auth.uid(),reviewed_at=now(),updated_at=now() where id=p_application_id;
   if p_decision='approved' then
     select role into v_role from public.profiles where id=v_app.applicant_id;
+    -- A student becomes a teacher only as the result of an explicit administrator approval.
+    if v_role='student' then
+      update public.profiles set role='teacher' where id=v_app.applicant_id;
+      v_role:='teacher';
+    end if;
     if v_role='teacher' then
       insert into public.marketplace_teacher_profiles(
         user_id,slug,full_name,country,city,biography,teaching_philosophy,languages,years_experience,status,is_published
