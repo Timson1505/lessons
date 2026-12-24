@@ -30,10 +30,9 @@ function canManage(c) { return state.profile?.role === "admin" || (state.profile
 
 async function loadPeople() {
   if (state.profile.role === "teacher") {
-    const { data: links, error } = await db.from("teacher_students").select("student_id").eq("teacher_id", state.user.id).eq("status", "active");
+    const { data, error } = await db.rpc("teacher_list_linked_students");
     if (error) throw error;
-    const ids = [...new Set((links || []).map(x => x.student_id))];
-    state.students = ids.length ? (await db.from("profiles").select("id,name").in("id", ids).order("name")).data || [] : [];
+    state.students = (data || []).map(x => ({ id: x.student_id, name: x.full_name || x.email || "Student" }));
   } else if (state.profile.role === "admin") {
     const { data, error } = await db.from("profiles").select("id,name,role").in("role", ["teacher", "student"]).order("name").limit(1000);
     if (error) throw error;
@@ -147,6 +146,10 @@ async function openRoom(classId) {
   const c = state.classes.find(x => x.id === classId);
   if (!c) return;
   state.activeClass = c;
+  state.mic = true; state.camera = true; state.sharing = false;
+  $("lc-mic").textContent = "Turn microphone off";
+  $("lc-camera").textContent = "Turn camera off";
+  $("lc-share").textContent = "Share screen";
   $("lc-room").hidden = false; $("lc-room-title").textContent = c.title; $("lc-room-status").textContent = "Authorizing…";
   $("lc-video-grid").innerHTML = '<div class="lc-video-placeholder">Connecting to the classroom…</div>';
   try {
@@ -216,6 +219,7 @@ async function closeRoom() {
   state.room = null;
   if (classId) await db.functions.invoke("livekit-token", { body: { classId, action: "leave" } });
   state.activeClass = null;
+  state.mic = true; state.camera = true; state.sharing = false;
   $("lc-room").hidden = true;
   $("lc-video-grid").replaceChildren();
   await loadClasses();
