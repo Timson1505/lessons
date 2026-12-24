@@ -34,7 +34,7 @@ async function loadDirectory(){
  const subject=$('mp-subject')?.value||'',level=$('mp-level')?.value||'',country=$('mp-country')?.value.trim()||'',city=$('mp-city')?.value.trim()||'';
  const min=$('mp-min-price')?.value,max=$('mp-max-price')?.value,currency=$('mp-currency')?.value||'';
  const ratingMin=Number($('mp-rating')?.value||0),exp=$('mp-experience')?.value||'',language=$('mp-language')?.value.trim()||'';
- let select='id,slug,full_name,avatar_url,country,city,headline,biography,languages,years_experience,completed_lessons_count,online_lessons,in_person_lessons,accepting_new_students,is_verified,is_featured,created_at,marketplace_teacher_subjects(subject_name,is_primary,teaching_levels),marketplace_lesson_packages(id,title,subject_name,teaching_level,duration_minutes,price,currency,lesson_format,is_active),marketplace_reviews(overall_rating,moderation_status),marketplace_availability(day_of_week,is_active)';
+ let select='id,slug,full_name,avatar_url,country,city,headline,biography,languages,timezone,years_experience,completed_lessons_count,online_lessons,in_person_lessons,accepting_new_students,is_verified,is_featured,created_at,marketplace_teacher_subjects(subject_name,is_primary,teaching_levels),marketplace_lesson_packages(id,title,subject_name,teaching_level,duration_minutes,price,currency,lesson_format,is_active),marketplace_reviews(overall_rating,moderation_status),marketplace_availability(day_of_week,is_active)';
  if(subject)select=select.replace('marketplace_teacher_subjects(','marketplace_teacher_subjects!inner(');
  if(min||max||currency)select=select.replace('marketplace_lesson_packages(','marketplace_lesson_packages!inner(');
  let query=client().from('marketplace_teacher_profiles').select(select,{count:'exact'}).eq('status','approved').eq('is_published',true);
@@ -56,6 +56,7 @@ async function loadDirectory(){
  if($('mp-verified')?.checked)query=query.eq('is_verified',true);
  if($('mp-accepting')?.checked)query=query.eq('accepting_new_students',true);
  const sort=$('mp-sort')?.value||'recommended';
+ if((sort==='price-low'||sort==='price-high')&&!currency)msg('mp-directory-status','Choose a currency before sorting prices, because prices in different currencies are not directly comparable.');else msg('mp-directory-status','');
  query=query.order('is_featured',{ascending:false}).order(sort==='recent'?'created_at':'created_at',{ascending:false}).range(page*12,page*12+11);
  root.innerHTML='<div class="mp-empty">Loading approved teacher profiles…</div>';
  const {data,error,count}=await query;
@@ -65,7 +66,7 @@ async function loadDirectory(){
   const r=rating(t),pk=(t.marketplace_lesson_packages||[]).filter(x=>x.is_active);
   if(ratingMin&&(!r.count||r.avg<ratingMin))return false;
   if($('mp-today')?.checked||$('mp-week')?.checked){
-   const day=new Date().getDay(),days=(t.marketplace_availability||[]).filter(a=>a.is_active).map(a=>a.day_of_week);
+   const weekday=new Intl.DateTimeFormat('en-US',{timeZone:t.timezone||'UTC',weekday:'short'}).format(new Date()),day=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(weekday),days=(t.marketplace_availability||[]).filter(a=>a.is_active).map(a=>a.day_of_week);
    if($('mp-today')?.checked&&!days.includes(day))return false;
    if($('mp-week')?.checked&&!days.length)return false;
   }
