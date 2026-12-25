@@ -67,7 +67,7 @@ function lesson(){
  const fallbackTasks=[
   ['Запишите определение темы «'+esc(title)+'» своими словами.','Приведите два примера, иллюстрирующих основное правило.','Сформулируйте вопрос по теме и дайте полный ответ.','Запишите формулу или свойство, относящееся к теме.','Решите собственный пример, используя правило темы.','Проверьте решение альтернативным способом.'].map(x=>[x,'']),
  ];
- const selectedTasks=taskBank[packIndex]||fallbackTasks[0].map(x=>[x,'']);
+ const selectedTasks=taskBank[packIndex]||fallbackTasks[0];
  const homework=homeworkBank[packIndex]||['Составьте и решите две задачи по теме «'+title+'».','Объясните основное правило и приведите собственный пример.','Подготовьте краткое письменное резюме темы с формулой и одним решением.'];
  const exHtml=data.examples.map((e,i)=>'<article class="math-worked-example"><h3>'+(ky?'Мисал ':'Пример ')+(i+1)+': '+esc(e[0])+'</h3><ol><li>'+esc(e[1])+'</li><li>'+esc(e[2])+'</li></ol><p class="math-example-answer">'+esc(e[3])+'</p></article>').join('');
  const quizHtml=data.quiz.map((q,i)=>'<div class="math-quiz-item"><p><strong>'+(i+1)+'. '+esc(q[0])+'</strong></p><div class="math-options">'+q[1].map((v,j)=>'<button type="button" class="math-option" data-q="'+i+'" data-choice="'+j+'">'+esc(v)+'</button>').join('')+'</div><p class="math-feedback" id="quiz-feedback-'+i+'" aria-live="polite"></p></div>').join('');
