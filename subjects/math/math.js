@@ -52,6 +52,18 @@ function lesson(){
   [['2⁴','16'],['3³','27'],['√64','8'],['√144','12'],['2³ × 2²','32'],['log₂ 32','5']],
   [['Среднее чисел 4, 8, 12','8'],['Медиана чисел 2, 5, 9','5'],['Мода чисел 3, 4, 4, 7','4'],['Вероятность орла у честной монеты (доля)','1/2'],['Среднее чисел 6, 10, 14, 18','12'],['Вероятность выпадения 6 на кубике','1/6']]
  ];
+ const extraTaskBank=[
+  [['368 + 457','825'],['2 306 + 1 895','4201'],['5 678 + 2 944','8622'],['9 999 + 1 001','11000'],['12 450 + 8 675','21125'],['34 789 + 26 543','61332']],
+  [['83 − 46','37'],['1 204 − 587','617'],['2 000 − 1 258','742'],['5 432 − 2 765','2667'],['10 000 − 6 789','3211'],['25 000 − 13 875','11125']],
+  [['12 × 9','108'],['34 × 6','204'],['48 × 12','576'],['125 × 24','3000'],['306 × 15','4590'],['248 × 32','7936']],
+  [['126 ÷ 7','18'],['252 ÷ 12','21'],['625 ÷ 25','25'],['1 296 ÷ 18','72'],['2 304 ÷ 24','96'],['4 725 ÷ 35','135']],
+  [['2/7 + 3/7','5/7'],['5/6 − 1/3','1/2'],['3/5 + 1/10','7/10'],['4/9 × 3/8','1/6'],['5/6 ÷ 2/3','5/4'],['Упростите 24/36','2/3']],
+  [['30% от 250','75'],['12% от 300','36'],['Найдите 40% от 85','34'],['45 — это сколько процентов от 180?','25'],['После скидки 20% товар стоит 640. Начальная цена?','800'],['Число 120 увеличили на 15%. Результат?','138']],
+  [['5x = 45','9'],['x + 18 = 42','24'],['7x − 9 = 40','7'],['2(x + 5) = 26','8'],['4x + 3 = 2x + 17','7'],['5(2x − 1) = 35','4']],
+  [['Площадь прямоугольника 12 × 9 см','108'],['Периметр квадрата со стороной 11 см','44'],['Площадь треугольника: основание 12, высота 7','42'],['Гипотенуза при катетах 6 и 8','10'],['Объём параллелепипеда 3 × 7 × 5','105'],['Площадь круга радиуса 3 (π = 3,14)','28,26']],
+  [['4⁴','256'],['√225','15'],['√196','14'],['2⁵ × 2²','128'],['(3²)³','729'],['log₃ 81','4']],
+  [['Медиана чисел 1, 3, 7, 9, 10','7'],['Среднее чисел 12, 15, 18','15'],['Размах чисел 4, 11, 7, 19','15'],['Вероятность числа больше 4 на кубике','1/3'],['В мешке 3 белых и 9 чёрных шаров. Вероятность белого','1/4'],['Среднее чисел 2, 4, 6, 8, 10','6']]
+ ];
  const homeworkBank=[
   ['Решите 728 + 496 и проверьте вычитанием.','Вычислите 1 568 + 2 749.','Составьте текстовую задачу на сложение и решите её.'],
   ['Решите 904 − 578 и проверьте сложением.','Вычислите 2 000 − 1 367.','Составьте текстовую задачу на вычитание и решите её.'],
@@ -68,10 +80,12 @@ function lesson(){
   ['Запишите определение темы «'+esc(title)+'» своими словами.','Приведите два примера, иллюстрирующих основное правило.','Сформулируйте вопрос по теме и дайте полный ответ.','Запишите формулу или свойство, относящееся к теме.','Решите собственный пример, используя правило темы.','Проверьте решение альтернативным способом.'].map(x=>[x,'']),
  ];
  const selectedTasks=taskBank[packIndex]||fallbackTasks[0];
+ const extraTasks=extraTaskBank[packIndex]||fallbackTasks[0];
  const homework=homeworkBank[packIndex]||['Составьте и решите две задачи по теме «'+title+'».','Объясните основное правило и приведите собственный пример.','Подготовьте краткое письменное резюме темы с формулой и одним решением.'];
  const exHtml=data.examples.map((e,i)=>'<article class="math-worked-example"><h3>'+(ky?'Мисал ':'Пример ')+(i+1)+': '+esc(e[0])+'</h3><ol><li>'+esc(e[1])+'</li><li>'+esc(e[2])+'</li></ol><p class="math-example-answer">'+esc(e[3])+'</p></article>').join('');
  const quizHtml=data.quiz.map((q,i)=>'<div class="math-quiz-item"><p><strong>'+(i+1)+'. '+esc(q[0])+'</strong></p><div class="math-options">'+q[1].map((v,j)=>'<button type="button" class="math-option" data-q="'+i+'" data-choice="'+j+'">'+esc(v)+'</button>').join('')+'</div><p class="math-feedback" id="quiz-feedback-'+i+'" aria-live="polite"></p></div>').join('');
  const exerciseHtml=selectedTasks.map((q,i)=>'<div class="math-exercise"><label for="exercise-'+i+'"><strong>'+(i+1)+'. '+esc(q[0])+'</strong></label><div class="math-answer-row"><input id="exercise-'+i+'" inputmode="text" placeholder="'+(ky?'Жообуңуз':'Ваш ответ')+'">'+(i===0?'<button class="math-btn primary" id="check">'+L.check+'</button>':'<button class="math-btn" type="button" data-exercise-check="'+i+'">'+L.check+'</button>')+'</div><p class="math-feedback" id="exercise-feedback-'+i+'" aria-live="polite"></p><textarea rows="2" class="math-solution" placeholder="'+L.write+'"></textarea></div>').join('');
+ const extraExerciseHtml=extraTasks.map((q,i)=>'<div class="math-exercise"><label for="extra-exercise-'+i+'"><strong>'+(i+1)+'. '+esc(q[0])+'</strong></label><div class="math-answer-row"><input id="extra-exercise-'+i+'" inputmode="text" placeholder="'+(ky?'Жообуңуз':'Ваш ответ')+'"><button class="math-btn" type="button" data-extra-check="'+i+'">'+L.check+'</button></div><p class="math-feedback" id="extra-feedback-'+i+'" aria-live="polite"></p><textarea rows="2" class="math-solution" placeholder="'+L.write+'"></textarea></div>').join('');
  const homeworkHtml=homework.map((q,i)=>'<div class="math-exercise"><p><strong>'+(i+1)+'. '+esc(q)+'</strong></p><textarea rows="3" id="homework-'+i+'" placeholder="'+L.write+'"></textarea></div>').join('');
  root.innerHTML='<section class="math-lesson-single"><header class="math-hero"><span class="math-eyebrow">'+esc(level.title[lang])+' · '+(ky?'Сабак':'Урок')+' '+n+' / 20</span><h1>'+esc(level.lessons[n-1][lang])+'</h1><p>'+esc(level.description[lang])+'</p></header>'+
  '<div class="math-card"><h2>🎯 '+L.goals+'</h2><ul class="math-objectives">'+L.objectives.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'+
@@ -81,6 +95,7 @@ function lesson(){
  '<div class="math-card"><h2>✏️ '+L.examples+'</h2>'+exHtml+'</div>'+
  '<div class="math-card math-warning"><h2>⚠️ '+L.mistakes+'</h2><p>'+esc(data.mistakes)+'</p></div>'+
  '<div class="math-card"><h2>📝 '+(ky?'6 тапшырма':'6 заданий')+'</h2><p class="math-muted">'+(ky?'Ар бир тапшырманы чыгарып, жообун текшериңиз.':'Решите все шесть заданий. Для каждого запишите ход решения и проверьте ответ.')+'</p>'+exerciseHtml+'</div>'+
+ '<div class="math-card"><h2>➕ '+(ky?'Кошумча 6 мисал':'Ещё 6 примеров для решения')+'</h2><p class="math-muted">'+(ky?'Кошумча мисалдарды өз алдынча чыгарып, чечүү жолун жазыңыз.':'Решите ещё шесть примеров самостоятельно. Обязательно записывайте ход решения.')+'</p>'+extraExerciseHtml+'</div>'+
  '<div class="math-card"><h2>🧠 '+L.quiz+'</h2>'+quizHtml+'<p id="quiz-total" class="math-feedback" aria-live="polite"></p></div>'+
  '<div class="math-card"><h2>🏠 '+L.homework+' · 3 '+(ky?'тапшырма':'задания')+'</h2>'+homeworkHtml+'</div>'+
  '<div class="math-toolbar"><button class="math-btn primary" id="complete">'+L.complete+'</button><span id="save-status" class="math-muted"></span></div><div class="math-nav"><a href="index.html">← '+L.back+'</a><a href="lesson.html?level='+level.id+'&lesson='+Math.min(20,n+1)+'">'+L.next+' →</a></div></section>';
@@ -88,6 +103,9 @@ function lesson(){
  const checkExercise=i=>{const input=root.querySelector('#exercise-'+i),fb=root.querySelector('#exercise-feedback-'+i),expected=selectedTasks[i]?.[1];if(!expected){fb.textContent=ky?'Жообуңузду жана чыгарылышыңызды мугалим текшерет.':'Ответ и ход решения проверит преподаватель.';return;}const ok=normalizeAnswer(input.value)===normalizeAnswer(expected);fb.textContent=ok?L.correct:L.wrong;fb.className='math-feedback '+(ok?'good':'bad');};
  root.querySelector('#check').addEventListener('click',()=>checkExercise(0));
  root.querySelectorAll('[data-exercise-check]').forEach(b=>b.addEventListener('click',()=>checkExercise(Number(b.dataset.exerciseCheck))));
+ const checkExtraExercise=i=>{const input=root.querySelector('#extra-exercise-'+i),fb=root.querySelector('#extra-feedback-'+i),expected=extraTasks[i]?.[1];if(!expected){fb.textContent=ky?'Мугалим текшерет.':'Ответ проверит преподаватель.';return;}const ok=normalizeAnswer(input.value)===normalizeAnswer(expected);fb.textContent=ok?L.correct:L.wrong;fb.className='math-feedback '+(ok?'good':'bad');};
+ root.querySelectorAll('[data-extra-check]').forEach(b=>b.addEventListener('click',()=>checkExtraExercise(Number(b.dataset.extraCheck))));
+
  let score=0,answered=new Set();
  root.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>{const qi=Number(b.dataset.q),choice=Number(b.dataset.choice),q=data.quiz[qi],fb=root.querySelector('#quiz-feedback-'+qi);if(answered.has(qi))return;answered.add(qi);const ok=choice===q[2];if(ok)score++;root.querySelectorAll('[data-q="'+qi+'"]').forEach(x=>{x.disabled=true;if(Number(x.dataset.choice)===q[2])x.classList.add('selected');});fb.textContent=ok?L.correct:L.wrong;fb.className='math-feedback '+(ok?'good':'bad');if(answered.size===data.quiz.length)root.querySelector('#quiz-total').textContent=(ky?'Туура жооптор: ':'Правильных ответов: ')+score+' / '+data.quiz.length;}));
  root.querySelector('#complete').addEventListener('click',async()=>{const s=root.querySelector('#save-status');if(!user||!db){s.textContent=tr().login;return;}const pr=await db.from('profiles').select('role').eq('id',user.id).maybeSingle();if(pr.data?.role!=='student'){s.textContent=ky?'Жетишкендик окуучунун аккаунтунда сакталат.':'Прогресс сохраняется в аккаунте студента.';return;}const old=await db.from('student_lesson_progress').select('id').eq('student_id',user.id).eq('lesson_path',p).order('completed_at',{ascending:false}).limit(1).maybeSingle();const res=old.data?.id?await db.from('student_lesson_progress').update({updated_at:new Date().toISOString()}).eq('id',old.data.id):await db.from('student_lesson_progress').insert({student_id:user.id,level_slug:level.id,lesson_path:p});if(res.error){s.textContent=res.error.message;return;}completed.add(p);s.textContent=tr().saved;root.querySelector('#complete').textContent='✓ '+L.complete;});
