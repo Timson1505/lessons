@@ -19,7 +19,10 @@ async function init(){
  $('new-thread-btn').addEventListener('click',startNew);$('message-form').addEventListener('submit',send);
  $('select-all-recipients').addEventListener('click',selectAll);$('clear-recipients').addEventListener('click',clearRecipients);
  document.querySelectorAll('[data-recipient-filter]').forEach(b=>b.addEventListener('click',()=>{recipientFilter=b.dataset.recipientFilter;renderRecipients();}));
- await loadRecipients();await loadConversations();window.setInterval(()=>{if(!document.hidden)refresh();},9000);
+ await loadRecipients();await loadConversations();
+ const requestedConversation=new URLSearchParams(location.search).get('conversation');
+ if(requestedConversation&&conversations.some(c=>c.id===requestedConversation))await openConversation(requestedConversation);
+ window.setInterval(()=>{if(!document.hidden)refresh();},9000);
 }
 async function loadRecipients(){
  const {data,error}=await db.rpc('messaging_list_recipients');if(error)throw error;
@@ -53,6 +56,10 @@ function person(c){const id=otherId(c);if(!id)return 'Administrator';const r=rec
 async function loadConversations(){
  const {data,error}=await db.from('message_conversations').select('id,user_id,recipient_id,subject,created_at,updated_at').order('updated_at',{ascending:false}).limit(300);
  if(error){$('thread-list').textContent='Could not load conversations: '+error.message;return;}conversations=data||[];
+ if(profile.role==='student'&&conversations.length){
+  const otherIds=[...new Set(conversations.map(c=>c.user_id===user.id?c.recipient_id:c.user_id).filter(Boolean))];
+  if(otherIds.length){const {data:marketTeachers}=await db.from('marketplace_teacher_profiles').select('user_id,full_name').in('user_id',otherIds).eq('status','approved').eq('is_published',true);(marketTeachers||[]).forEach(t=>recipientMap.set(t.user_id,{id:t.user_id,name:t.full_name,role:'teacher'}));}
+ }
  const unread=new Map(),ids=conversations.map(c=>c.id);
  if(ids.length){const m=await db.from('message_replies').select('conversation_id,sender_id,read_at').in('conversation_id',ids);if(!m.error)(m.data||[]).forEach(x=>{if(x.sender_id!==user.id&&!x.read_at)unread.set(x.conversation_id,(unread.get(x.conversation_id)||0)+1);});}
  const host=$('thread-list');host.replaceChildren();
@@ -92,7 +99,8 @@ async function send(e){
  try{
   if(creating){
    const targets=selectedIds();if(!targets.length)throw Error('Choose at least one recipient.');
-   if(profile.role==='student'&&targets.length!==1)throw Error('Students can send one private message at a time.');\n   if(targets.some(id=>!recipientMap.has(id)))throw Error('One or more selected recipients are no longer available. Refresh and try again.');
+   if(profile.role==='student'&&targets.length!==1)throw Error('Students can send one private message at a time.');
+   if(targets.some(id=>!recipientMap.has(id)))throw Error('One or more selected recipients are no longer available. Refresh and try again.');
    const subject=$('message-subject').value.trim()||'General question';
    const {data:created,error}=await db.from('message_conversations').insert(targets.map(recipient_id=>({user_id:user.id,recipient_id,subject}))).select('id,recipient_id,user_id,subject,created_at,updated_at');
    if(error)throw error;

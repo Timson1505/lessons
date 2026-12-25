@@ -271,6 +271,8 @@ async function init() {
   $("lc-create").hidden = profile.role === "student";
   if (profile.role !== "student") await loadPeople();
   await loadClasses();
+  const requestedClass = new URLSearchParams(window.location.search).get("class");
+  if (requestedClass && state.classes.some(c => c.id === requestedClass)) await openRoom(requestedClass);
   $("lc-create-form").addEventListener("submit", createClass);
   $("lc-refresh").addEventListener("click", () => loadClasses().catch(e => message(e.message, true)));
   $("lc-class-list").addEventListener("click", async event => {
